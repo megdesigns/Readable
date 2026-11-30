@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark light" />
+  <title>Readable</title>
+  <link rel="stylesheet" href="app.css" />
+</head>
+<body data-view="home">
+  <svg class="icon-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-heart" viewBox="0 0 24 24"><g transform="translate(1.25 2.75)"><path d="M0.75 5.94444C0.75 10.2848 6.33942 15.108 9.16069 17.2177C10.1101 17.9276 11.3899 17.9276 12.3393 17.2177C15.1606 15.108 20.75 10.2848 20.75 5.94444C20.75 3.07563 18.6447 0.75 15.75 0.75C14.25 0.75 12.75 1.25 10.75 3.25C8.75 1.25 7.25 0.75 5.75 0.75C2.85526 0.75 0.75 3.07563 0.75 5.94444Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><g transform="translate(2.25 1.25)"><path d="M0.750005 8.45753V16.7308C0.750005 19.0367 0.750005 20.1896 1.61946 20.6023C3.30316 21.4014 6.4614 18.7352 7.96126 17.9324C8.83111 17.4668 9.26604 17.234 9.75 17.234C10.234 17.234 10.6689 17.4668 11.5388 17.9324C13.0386 18.7352 16.1969 21.4014 17.8806 20.6023C18.75 20.1896 18.75 19.0367 18.75 16.7308V8.45753C18.75 4.82416 18.75 3.00748 17.432 1.87874C16.114 0.75 13.9926 0.75 9.75 0.75C5.50736 0.75 3.38604 0.75 2.06802 1.87874C0.750005 3.00748 0.750005 4.82416 0.750005 8.45753Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M0.750005 5.75H18.75" stroke-width="1.5" stroke="currentColor"/></g></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><g transform="translate(3.25 1.25)"><path d="M13.25 0.75V3.75M4.25 0.75L4.25 3.75M8.75 0.75V3.75" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M7.75 2.25L9.75 2.25C13.0498 2.25 14.6997 2.25 15.7249 3.27512C16.75 4.30025 16.75 5.95017 16.75 9.25L16.75 13.75C16.75 17.0498 16.75 18.6997 15.7249 19.7249C14.6997 20.75 13.0498 20.75 9.75 20.75L7.75 20.75C4.45017 20.75 2.80025 20.75 1.77513 19.7249C0.750001 18.6997 0.750001 17.0498 0.750001 13.75L0.750001 9.25C0.750001 5.95017 0.750001 4.30025 1.77513 3.27513C2.80025 2.25 4.45017 2.25 7.75 2.25Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M7.75 2.25L9.75 2.25C13.0498 2.25 14.6997 2.25 15.7249 3.27512C16.75 4.30025 16.75 5.95017 16.75 9.25V10.75C16.75 14.0498 16.75 15.6997 15.7249 16.7249C14.6997 17.75 13.0498 17.75 9.75 17.75H7.75C4.45017 17.75 2.80025 17.75 1.77513 16.7249C0.750001 15.6997 0.750001 14.0498 0.750001 10.75L0.750001 9.25C0.750001 5.95017 0.750001 4.30025 1.77513 3.27513C2.80025 2.25 4.45017 2.25 7.75 2.25Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M4.75 12.75H8.75M4.75 8.75L12.75 8.75" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><g transform="translate(4.25 3.75)"><path d="M9.27574 13.2861C12.6167 11.3881 14.2871 10.4391 14.6406 9.09603C14.7865 8.54168 14.7865 7.95845 14.6406 7.40409C14.2871 6.06106 12.6167 5.11203 9.27574 3.21399C6.04605 1.37914 4.4312 0.461711 3.12983 0.830483C2.5918 0.982947 2.10159 1.27251 1.70624 1.67138C0.75 2.63616 0.75 4.50746 0.75 8.25006C0.75 11.9927 0.75 13.864 1.70624 14.8287C2.10159 15.2276 2.5918 15.5172 3.12983 15.6696C4.4312 16.0384 6.04605 15.121 9.27574 13.2861Z" stroke-width="1.5" stroke-linejoin="round" stroke="currentColor"/></g></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><g transform="translate(3.25 3.25)"><path d="M3.75 16.75C2.33579 16.75 1.62868 16.75 1.18934 16.3107C0.750004 15.8713 0.750004 15.1642 0.750004 13.75V3.75C0.750004 2.33579 0.750004 1.62868 1.18934 1.18934C1.62868 0.750004 2.33579 0.750004 3.75 0.750004C5.16422 0.750004 5.87132 0.750004 6.31066 1.18934C6.75 1.62868 6.75 2.33579 6.75 3.75V13.75C6.75 15.1642 6.75 15.8713 6.31066 16.3107C5.87132 16.75 5.16422 16.75 3.75 16.75Z" stroke-width="1.5" stroke="currentColor"/><path d="M13.75 16.75C12.3358 16.75 11.6287 16.75 11.1893 16.3107C10.75 15.8713 10.75 15.1642 10.75 13.75V3.75C10.75 2.33579 10.75 1.62868 11.1893 1.18934C11.6287 0.750004 12.3358 0.750004 13.75 0.750004C15.1642 0.750004 15.8713 0.750004 16.3107 1.18934C16.75 1.62868 16.75 2.33579 16.75 3.75V13.75C16.75 15.1642 16.75 15.8713 16.3107 16.3107C15.8713 16.75 15.1642 16.75 13.75 16.75Z" stroke-width="1.5" stroke="currentColor"/></g></symbol>
+    <symbol id="i-restart" viewBox="0 0 24 24"><g transform="translate(1.25 1.25)"><path d="M20.75 10.75C20.75 16.2728 16.2728 20.75 10.75 20.75C5.22715 20.75 0.75 16.2728 0.75 10.75C0.75 5.22715 5.22715 0.75 10.75 0.75C13.7913 0.75 16.5155 2.10767 18.3496 4.25" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M18.75 1.25V4.75H15.25" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g></symbol>
+    <symbol id="i-library" viewBox="0 0 24 24"><g transform="translate(1.25 2.25)"><path d="M4.75 18.75C3.34987 18.75 2.6498 18.75 2.11502 18.4775C1.64462 18.2378 1.26217 17.8554 1.02248 17.385C0.750001 16.8502 0.750001 16.1501 0.750001 14.75V4.75C0.750001 3.34987 0.750001 2.6498 1.02248 2.11502C1.26217 1.64462 1.64462 1.26217 2.11502 1.02248C2.6498 0.750001 3.34987 0.750001 4.75 0.750001C6.15013 0.750001 6.8502 0.750001 7.38498 1.02248C7.85538 1.26217 8.23783 1.64462 8.47752 2.11502C8.75 2.6498 8.75 3.34987 8.75 4.75V14.75C8.75 16.1501 8.75 16.8502 8.47752 17.385C8.23783 17.8554 7.85538 18.2378 7.38498 18.4775C6.8502 18.75 6.15013 18.75 4.75 18.75Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M4.75 14.75H4.75898" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M0.750001 4.75H8.75" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M17.5313 18.2995C16.2068 18.6559 15.5445 18.8341 14.9696 18.7114C14.4638 18.6034 14.0051 18.3374 13.6591 17.9516C13.2658 17.5129 13.0883 16.8479 12.7334 15.5179L10.1986 6.01843C9.84373 4.68838 9.66628 4.02336 9.78849 3.44599C9.89599 2.93812 10.1608 2.47747 10.5451 2.13005C10.9819 1.73508 11.6442 1.55689 12.9687 1.2005C14.2932 0.844119 14.9555 0.665927 15.5304 0.78865C16.0362 0.8966 16.4949 1.16256 16.8409 1.54841C17.2342 1.98706 17.4117 2.65209 17.7666 3.98213L20.3014 13.4816C20.6563 14.8116 20.8337 15.4766 20.7115 16.054C20.604 16.5619 20.3392 17.0225 19.9549 17.37C19.5181 17.7649 18.8558 17.9431 17.5313 18.2995Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M16.5313 14.4453L16.5399 14.443" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M10.75 5.75019L17.2501 3.75" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><g transform="translate(3.25 3.25)"><path d="M14.7676 5.53591L6.53376 13.7698C5.48846 14.8151 4.9658 15.3377 4.3289 15.6936C3.69201 16.0495 2.1881 16.4076 0.750015 16.75C1.09242 15.3119 1.45049 13.808 1.80639 13.1711C2.16228 12.5342 2.68494 12.0116 3.73024 10.9663L11.9641 2.73239L13.3659 1.33063C14.14 0.556457 15.3952 0.556457 16.1694 1.33063C16.9436 2.1048 16.9436 3.35998 16.1694 4.13415L14.7676 5.53591ZM11.9641 2.73239L14.7676 5.53591" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M7.75002 16.75H13.75" stroke-width="1.5" stroke-linecap="round" stroke="currentColor"/></g></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><g transform="translate(5.25 5.25)"><path d="M12.75 0.75L6.74958 6.75041M6.74958 6.75041L0.75081 12.7492M6.74958 6.75041L12.7492 12.75M6.74958 6.75041L0.75 0.750848" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><g transform="translate(0 24) scale(1 -1) translate(2.25 2.25)"><path d="M14.75 4.75L18.75 0.75" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M16.75 10.75C16.75 15.1683 13.1683 18.75 8.75 18.75C4.33172 18.75 0.75 15.1683 0.75 10.75C0.75 6.33172 4.33172 2.75 8.75 2.75C13.1683 2.75 16.75 6.33172 16.75 10.75Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g></symbol>
+    <symbol id="i-delete" viewBox="0 0 24 24"><g transform="translate(2.25 1.25)"><path d="M17.25 4.25L16.6303 14.2751C16.4719 16.8364 16.3928 18.1171 15.7508 19.0379C15.4333 19.4931 15.0247 19.8773 14.5507 20.166C13.5921 20.75 12.309 20.75 9.74274 20.75C7.17312 20.75 5.8883 20.75 4.92905 20.1649C4.4548 19.8757 4.046 19.4908 3.72868 19.0348C3.08688 18.1126 3.00945 16.8301 2.85461 14.2652L2.25 4.25" stroke-width="1.5" stroke-linecap="round" stroke="currentColor"/><path d="M0.75 4.25H5.80292M5.80292 4.25H13.8057M5.80292 4.25L6.40861 2.92126L6.40861 2.92125C6.85063 1.95155 7.07164 1.4667 7.46729 1.16317C7.55498 1.0959 7.6481 1.03601 7.74568 0.984121C8.18598 0.750001 8.71883 0.750001 9.78453 0.750001C10.8241 0.750001 11.3439 0.750001 11.777 0.974702C11.8731 1.02454 11.965 1.0821 12.0517 1.14681C12.4428 1.43852 12.6696 1.90626 13.1231 2.84173L13.8057 4.25M13.8057 4.25H18.75" stroke-width="1.5" stroke-linecap="round" stroke="currentColor"/><path d="M7.25 15.25L7.25 9.25" stroke-width="1.5" stroke-linecap="round" stroke="currentColor"/><path d="M12.25 15.25V9.25" stroke-width="1.5" stroke-linecap="round" stroke="currentColor"/></g></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><g><path d="M3 11.9896V14.5C3 17.7998 3 19.4497 4.02513 20.4749C5.05025 21.5 6.70017 21.5 10 21.5H14C17.2998 21.5 18.9497 21.5 19.9749 20.4749C21 19.4497 21 17.7998 21 14.5V11.9896C21 10.3083 21 9.46773 20.6441 8.74005C20.2882 8.01237 19.6247 7.49628 18.2976 6.46411L16.2976 4.90855C14.2331 3.30285 13.2009 2.5 12 2.5C10.7991 2.5 9.76689 3.30285 7.70242 4.90855L5.70241 6.46411C4.37533 7.49628 3.71179 8.01237 3.3559 8.74005C3 9.46773 3 10.3083 3 11.9896Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M16 17H8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g></symbol>
+    <symbol id="i-arrow" viewBox="0 0 15.5 13.5001"><g><path d="M14.25 6.75005L0.75 6.75005" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M8.75006 0.750049C8.75006 0.750049 14.75 5.16898 14.75 6.7501C14.75 8.33121 8.75002 12.75 8.75002 12.75" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g></symbol>
+    <symbol id="i-more" viewBox="0 0 20 20"><g><path d="M9.99658 10H10.0041" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M14.9998 10H15.0073" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M4.99984 10H5.00732" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g></symbol>
+    <symbol id="i-sun" viewBox="0 0 22 22"><g><path d="M15.125 11C15.125 13.2782 13.2782 15.125 11 15.125C8.72183 15.125 6.875 13.2782 6.875 11C6.875 8.72183 8.72183 6.875 11 6.875C13.2782 6.875 15.125 8.72183 15.125 11Z" stroke-width="1.375" stroke-linecap="round" stroke="currentColor"/><path d="M11 2.29167V3.66667M11 18.3333V19.7083M2.29167 11H3.66667M18.3333 11H19.7083M4.85833 4.85833L5.775 5.775M16.225 16.225L17.1417 17.1417M4.85833 17.1417L5.775 16.225M16.225 5.775L17.1417 4.85833" stroke-width="1.375" stroke-linecap="round" stroke="currentColor"/></g></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><g><path d="M6 6H20" stroke-width="1.5" stroke-linecap="round" stroke="currentColor"/><path d="M3 6H4" stroke-width="1.5" stroke-linecap="round" stroke="currentColor"/><path d="M3 12H4" stroke-width="1.5" stroke-linecap="round" stroke="currentColor"/><path d="M3 18H4" stroke-width="1.5" stroke-linecap="round" stroke="currentColor"/><path d="M6 12H20" stroke-width="1.5" stroke-linecap="round" stroke="currentColor"/><path d="M6 18H20" stroke-width="1.5" stroke-linecap="round" stroke="currentColor"/></g></symbol>
+    <symbol id="i-sort" viewBox="0 0 18 18"><g><path d="M6 15V3M9 6L6 3L3 6M12 3V15M15 12L12 15L9 12" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><g><path d="M11.25 16.175V6.9L8.25 9.9L7.175 8.825L12 4L16.825 8.825L15.75 9.9L12.75 6.9V16.175H11.25ZM5.5 20C5.1 20 4.75 19.85 4.45 19.55C4.15 19.25 4 18.9 4 18.5V14.925H5.5V18.5H18.5V14.925H20V18.5C20 18.9 19.85 19.25 19.55 19.55C19.25 19.85 18.9 20 18.5 20H5.5Z" fill="currentColor"/></g></symbol>
+    <symbol id="i-clip" viewBox="0 0 16 16"><g><path d="M5.33333 8.13333H10" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M5.33333 10.8H8.25333" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M6.66667 4H9.33333C10.6667 4 10.6667 3.33333 10.6667 2.66667C10.6667 1.33333 10 1.33333 9.33333 1.33333H6.66667C6 1.33333 5.33333 1.33333 5.33333 2.66667C5.33333 4 6 4 6.66667 4Z" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M10.6667 2.68C12.8867 2.8 14 3.62 14 6.66667V10.6667C14 13.3333 13.3333 14.6667 10 14.6667H6C2.66667 14.6667 2 13.3333 2 10.6667V6.66667C2 3.62667 3.11333 2.8 5.33333 2.68" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g></symbol>
+    <symbol id="i-plus" viewBox="0 0 16 16"><g><path d="M8 3.33333V8M8 8V12.6667M8 8H3.33333M8 8H12.6667" stroke-width="1.33333" stroke-linecap="round" stroke="currentColor"/></g></symbol>
+    <symbol id="i-play-solid" viewBox="0 0 14 14"><g><path d="M4.08333 2.625V11.375L11.0833 7L4.08333 2.625Z" fill="currentColor"/></g></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.1A8.5 8.5 0 0 1 9.9 3.5a8.5 8.5 0 1 0 10.6 10.6Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="13.5" y="3.5" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="3.5" y="13.5" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="13.5" y="13.5" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-caret" viewBox="0 0 12 12"><path d="M2 4h8L6 9z" fill="currentColor"/></symbol>
+    <symbol id="i-tt" viewBox="0 0 24 24"><path d="M3 7V5.5h10V7M8 5.5V19M6 19h4M13.5 11.5v-1h7.5v1M17.25 10.5V19M15.75 19h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="brand"><img class="brand__logo" src="brand-mark.svg" alt="" /><span>Readable</span></div>
+    <div class="topbar__actions">
+      <button class="icon-btn" id="libraryBtn" type="button" aria-label="Library"><span><svg class="ic"><use href="#i-library"/></svg></span></button>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch to light mode"><span><svg class="ic"><use href="#i-sun"/></svg></span></button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Home -->
+    <section class="view" id="view-home" aria-label="Home">
+      <div class="empty-home" id="homeEmpty">
+        <p>Your library is empty</p>
+        <div class="shelf-art" aria-hidden="true">
+          <div class="shelf-art__books">
+            <div class="spine" style="height:170px;width:42px;background:#6f6f2c;--cap:#4cc36b" data-label="DONE"></div>
+            <div class="spine" style="height:194px;width:56px;background:#e3cdb5;--cap:#8f8f8f" data-label="NEW"></div>
+            <div class="spine" style="height:186px;width:54px;background:#3f4a7a;--cap:#8f8f8f" data-label="NEW"></div>
+            <div class="spine" style="height:180px;width:50px;background:#6b3e5e;--cap:#8f8f8f" data-label="NEW"></div>
+          </div>
+          <div class="shelf-art__board"></div>
+        </div>
+        <div class="seg">
+          <button type="button" class="is-primary" data-add>Add a book</button>
+          <button type="button" data-go="library">Your books</button>
+        </div>
+      </div>
+      <div id="homeActive" hidden>
+        <section class="section" aria-labelledby="recentsTitle">
+          <div class="section__head"><h2 id="recentsTitle">Recents</h2><button class="link" type="button" data-go="library">Open library <svg class="ic"><use href="#i-arrow"/></svg></button></div>
+          <div class="recents" id="recents"></div>
+        </section>
+        <section class="section" aria-labelledby="homeSavedTitle">
+          <div class="section__head"><h2 id="homeSavedTitle">Saved</h2><button class="link" type="button" data-go="saved" data-layout="grid">Open saved <svg class="ic"><use href="#i-arrow"/></svg></button></div>
+          <div class="cards" id="homeSaved"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- Reader -->
+    <section class="view" id="view-reader" aria-label="Reading">
+      <div class="subbar">
+        <p class="subbar__label" id="readingLabel">Reading: <b></b></p>
+        <label class="voice"><span class="sr-only">Reading voice</span>
+          <select id="voiceSelect">
+            <option>Charon</option><option>Orus</option><option>Iapetus</option><option>Algieba</option>
+            <option>Puck</option><option>Kore</option><option>Aoede</option><option>Sulafat</option>
+          </select>
+          <svg class="ic" aria-hidden="true"><use href="#i-caret"/></svg>
+        </label>
+        <button class="subbar__close" id="stopListening" type="button" aria-label="Stop listening"><svg class="ic"><use href="#i-close"/></svg></button>
+        <div class="listen-bar" aria-hidden="true"><i id="listenFill"></i></div>
+      </div>
+      <div class="feed" id="feed" aria-label="Passages"></div>
+    </section>
+
+    <!-- Saved -->
+    <section class="view" id="view-saved" aria-label="Saved">
+      <div class="toolbar">
+        <label class="search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span class="sr-only">Search saved</span><input id="savedSearch" type="search" placeholder="Search saved…" autocomplete="off" /></label>
+        <button class="square-btn" id="savedLayout" type="button" aria-label="Show as grid"><svg class="ic"><use href="#i-grid"/></svg></button>
+        <button class="square-btn" id="savedSort" type="button" aria-label="Sort: newest first"><svg class="ic"><use href="#i-sort"/></svg></button>
+      </div>
+      <div class="chips" id="savedChips" role="group" aria-label="Filter saved"></div>
+      <div class="section" style="padding-top:12px"><div class="cards" id="savedList"></div></div>
+    </section>
+
+    <!-- Library -->
+    <section class="view" id="view-library" aria-label="Library">
+      <div class="toolbar">
+        <label class="search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span class="sr-only">Search library</span><input id="librarySearch" type="search" placeholder="Search library…" autocomplete="off" /></label>
+        <button class="square-btn" id="libraryLayout" type="button" aria-label="Show as list"><svg class="ic"><use href="#i-list"/></svg></button>
+        <button class="square-btn" id="librarySort" type="button" aria-label="Sort: recent first"><svg class="ic"><use href="#i-sort"/></svg></button>
+      </div>
+      <div class="chips" id="libraryChips" role="group" aria-label="Filter books"></div>
+      <div class="section" style="padding-top:12px">
+        <button class="dropzone" id="dropzone" type="button" data-add>
+          <span class="dropzone__icon"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg></span>
+          <span><strong>Upload your material</strong><small>Add a PDF or text file from your phone</small></span>
+        </button>
+        <button class="paste-btn" type="button" data-paste><svg class="ic" aria-hidden="true"><use href="#i-clip"/></svg>Paste text</button>
+        <h2 class="label">Your uploads</h2>
+        <div id="shelf"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="edge-blur" aria-hidden="true"></div>
+
+  <nav class="dock" aria-label="Main">
+    <button type="button" id="dockHome" data-go="home"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Home</button>
+    <button type="button" id="dockAdd" data-add><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Add</button>
+    <button type="button" class="dock__primary" id="dockContinue"><svg class="ic" aria-hidden="true"><use href="#i-play-solid"/></svg>Continue</button>
+  </nav>
+
+  <nav class="reader-dock" aria-label="Reading controls">
+    <button class="pill" id="posPill" type="button"></button>
+    <div class="seg" role="tablist" aria-label="Reader">
+      <button type="button" role="tab" aria-selected="true">Read</button>
+      <button type="button" role="tab" aria-selected="false" data-go="saved" data-layout="list">Saved</button>
+    </div>
+    <button class="pill pill--round" id="sizeBtn" type="button" aria-label="Themes and text settings" aria-haspopup="dialog"><svg class="ic" aria-hidden="true"><use href="#i-tt"/></svg></button>
+  </nav>
+
+  <dialog class="sheet sheet--clear" id="formatSheet" tabindex="-1" aria-labelledby="formatTitle">
+    <div class="sheet__grab" aria-hidden="true"></div>
+    <div class="sheet__head"><h2 id="formatTitle">Reading style</h2><button class="sheet__close" type="button" data-close aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button></div>
+    <div class="style-row">
+      <span class="style-label" id="sizeLabel">Size</span>
+      <div class="stepper" role="group" aria-labelledby="sizeLabel">
+        <button type="button" id="sizeDown" aria-label="Smaller text"><span style="font-size:13px">A</span></button>
+        <output id="sizeValue" aria-live="polite">24</output>
+        <button type="button" id="sizeUp" aria-label="Larger text"><span style="font-size:19px">A</span></button>
+      </div>
+    </div>
+    <div class="style-block">
+      <span class="style-label" id="bgLabel">Background</span>
+      <div class="swatches" id="themes" role="radiogroup" aria-labelledby="bgLabel"></div>
+    </div>
+    <div class="style-row"><span class="style-label" id="fontLabel">Font</span><div class="seg seg--sm" id="fonts" role="radiogroup" aria-labelledby="fontLabel"></div></div>
+    <div class="style-row"><span class="style-label" id="weightLabel">Weight</span><div class="seg seg--sm" id="weights" role="radiogroup" aria-labelledby="weightLabel"></div></div>
+    <div class="style-row"><span class="style-label" id="spaceLabel">Spacing</span><div class="seg seg--sm" id="spacings" role="radiogroup" aria-labelledby="spaceLabel"></div></div>
+  </dialog>
+
+  <div class="selection-pop" id="selectionPop" hidden>
+    <button type="button" data-sel="highlight"><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg>Highlight</button>
+    <button type="button" data-sel="note"><svg class="ic" aria-hidden="true"><use href="#i-note"/></svg>Note</button>
+  </div>
+
+  <dialog class="sheet" id="noteSheet" aria-labelledby="noteTitle">
+    <div class="sheet__grab" aria-hidden="true"></div>
+    <div class="sheet__head"><h2 id="noteTitle">Take a note</h2><button class="sheet__close" type="button" data-close aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button></div>
+    <form id="noteForm" method="dialog">
+      <div class="source"><small id="noteSource"></small><p id="noteQuote"></p></div>
+      <label class="sr-only" for="noteText">Your note</label>
+      <textarea class="field" id="noteText" placeholder="What do you want to remember?" required></textarea>
+      <button class="btn-primary" type="submit" id="noteSave">Save with this source</button>
+    </form>
+  </dialog>
+
+  <dialog class="sheet" id="pasteSheet" aria-labelledby="pasteTitle">
+    <div class="sheet__grab" aria-hidden="true"></div>
+    <div class="sheet__head"><h2 id="pasteTitle">Paste text</h2><button class="sheet__close" type="button" data-close aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button></div>
+    <form id="pasteForm" method="dialog">
+      <label class="sr-only" for="pasteName">Title</label>
+      <input class="field" id="pasteName" placeholder="Title" autocomplete="off" />
+      <label class="sr-only" for="pasteText">Text</label>
+      <textarea class="field" id="pasteText" placeholder="Paste an article, a chapter, a transcript…" style="min-height:220px"></textarea>
+      <button class="btn-primary" type="submit" id="pasteSave" disabled>Add to library</button>
+    </form>
+  </dialog>
+
+  <dialog class="sheet" id="actionSheet" tabindex="-1" aria-labelledby="actionTitle">
+    <div class="sheet__grab" aria-hidden="true"></div>
+    <p class="actions__title" id="actionTitle"></p>
+    <div class="actions" id="actionList"></div>
+    <button class="btn-quiet" type="button" data-close>Cancel</button>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <input type="file" id="fileInput" accept="application/pdf,text/plain,.pdf,.txt,.md" hidden />
+
+  <script src="app.js" defer></script>
+</body>
+</html>
