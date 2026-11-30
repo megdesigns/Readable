@@ -144,7 +144,7 @@
   <section class="closing">
     <h2>Make time for <br />one more chapter.</h2>
     <p class="closing__sub">Readable lands on the App Store soon. Add your first book the day it does.</p>
-    <form class="waitlist" id="waitlist" action="mailto:connect@mariangasinu.com" method="post" enctype="text/plain">
+    <form class="waitlist" id="waitlist">
       <label class="visually-hidden" for="waitlist-email">Your email address</label>
       <input class="waitlist__input" id="waitlist-email" type="email" name="email" required
              autocomplete="email" placeholder="you@email.com" />
@@ -165,7 +165,7 @@
         <svg class="brand__mark" aria-hidden="true"><use href="#mark"></use></svg>
         <span>Readable</span>
       </a>
-      <p>Make reading fun again<br />Built by Marian G</p>
+      <p>Make reading fun again<br />Built by <a class="footer__link" href="https://mariangasinu.com" target="_blank" rel="noopener">Marian G</a></p>
     </div>
     <nav class="footer__col" aria-label="Help">
       <p class="footer__head">Help</p>
@@ -178,22 +178,31 @@
 </footer>
 
 <script>
-  // No form service in the middle: the button opens the reader's own mail app with a
-  // message to connect@mariangasinu.com, and they send it.
+  // The address is put together here rather than written into the page, so scrapers
+  // crawling the HTML find nothing to harvest.
   (function () {
+    var address = ['connect', 'mariangasinu' + '.com'].join('@');
+
+    // Any link marked data-mail shows the word "email" and points at the address.
+    Array.prototype.forEach.call(document.querySelectorAll('[data-mail]'), function (a) {
+      var subject = a.getAttribute('data-subject');
+      a.href = 'mailto:' + address + (subject ? '?subject=' + encodeURIComponent(subject) : '');
+    });
+
+    // The waitlist opens the reader's own mail app with a message ready to send.
     var form = document.getElementById('waitlist');
     var note = document.getElementById('waitlist-note');
     if (!form) return;
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      var address = form.email.value.trim();
-      if (!address) return;
-      var mail = 'mailto:connect@mariangasinu.com'
+      var reader = form.email.value.trim();
+      if (!reader) return;
+      window.location.href = 'mailto:' + address
         + '?subject=' + encodeURIComponent('Readable waitlist')
-        + '&body=' + encodeURIComponent('Add me to the Readable waitlist: ' + address);
-      window.location.href = mail;
+        + '&body=' + encodeURIComponent('Add me to the Readable waitlist: ' + reader);
       form.innerHTML = '<p class="waitlist__done">Your mail app is opening \u2014 send that message and you\u2019re on the list.</p>';
-      if (note) note.textContent = 'Nothing happened? Email connect@mariangasinu.com and I will add you by hand.';
+      if (note) note.innerHTML = 'Nothing happened? Send me an <a data-mail data-subject="Readable waitlist" href="#">email</a> and I will add you by hand.';
+      if (note) note.querySelector('a').href = 'mailto:' + address + '?subject=' + encodeURIComponent('Readable waitlist');
     });
   })();
 </script>

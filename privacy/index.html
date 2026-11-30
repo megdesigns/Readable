@@ -36,7 +36,18 @@
     <p>You can remove individual books and saved items in the app. Deleting Readable from your iPhone removes its local app data. Copies in an iPhone backup are controlled through your Apple backup settings.</p>
 
     <h2>Changes and contact</h2>
-    <p>If a future version adds accounts, sync, online voices, or payments, we will update this policy before those features are released. For privacy questions, email <a href="mailto:connect@mariangasinu.com">connect@mariangasinu.com</a>.</p>
+    <p>If a future version adds accounts, sync, online voices, or payments, we will update this policy before those features are released. For privacy questions, send me an <a data-mail data-subject="Readable privacy" href="#">email</a>.</p>
   </main>
+  <script>
+    // The address is assembled here rather than written into the page, so scrapers
+    // crawling the HTML find nothing to harvest.
+    (function () {
+      var address = ['connect', 'mariangasinu' + '.com'].join('@');
+      Array.prototype.forEach.call(document.querySelectorAll('[data-mail]'), function (a) {
+        var subject = a.getAttribute('data-subject');
+        a.href = 'mailto:' + address + (subject ? '?subject=' + encodeURIComponent(subject) : '');
+      });
+    })();
+  </script>
 </body>
 </html>
