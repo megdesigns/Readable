@@ -45,7 +45,6 @@
     <a href="#reading">Reading</a>
     <a href="#saved">Saved</a>
     <a href="#listen">Listen</a>
-    <a href="#readable-plus">Readable+</a>
   </nav>
   <a class="btn btn--dark btn--sm" href="#get">Get the app</a>
 </header>
@@ -53,7 +52,6 @@
 <main id="top">
   <section class="hero">
     <p class="eyebrow"><i class="dot"></i>New — Readable for iPhone</p>
-    <i class="hero__glasses" aria-hidden="true"></i>
     <h1>Rediscover the joy <br />of reading.</h1>
     <p class="hero__sub">The book you keep meaning to finish, one passage at a time. Highlight it,
       note it, or have it read aloud — your library, your pace, on your iPhone.</p>
@@ -69,6 +67,8 @@
         <img src="img/screen-reading-night.png" width="984" height="1734"
              alt="Readable on iPhone, showing a single passage on a black background" />
       </div>
+
+      <i class="stage__glasses" aria-hidden="true"></i>
 
       <p class="chip chip--gold stage__chip"><span class="chip__long">Press and hold to highlight</span><span class="chip__short">Hold to highlight</span></p>
 
@@ -106,10 +106,10 @@
   </section>
 
   <section class="proof">
-    <p>Your books stay on your iPhone</p>
-    <p>No ads, no feed</p>
-    <p>PDFs, text files and pasted pages</p>
-    <p>Four reading backgrounds</p>
+    <p>Starts at chapter one, not the title page</p>
+    <p>Keeps your place, down to the passage</p>
+    <p>Works offline, on the train</p>
+    <p>Nothing to scroll past</p>
   </section>
 
   <section class="features">
@@ -150,28 +150,19 @@
     </div>
   </section>
 
-  <section class="plus" id="readable-plus">
-    <p class="badge">Readable+</p>
-    <h2>Build a reading habit <br />worth keeping.</h2>
-    <p class="plus__sub">Reading, highlights and notes stay free. Readable+ adds the extras.</p>
-    <ul class="perks">
-      <li>Natural voices</li>
-      <li>Reading together</li>
-      <li>Goals and streaks</li>
-    </ul>
-    <div class="plus__ctas">
-      <a class="btn btn--light" href="#get">Get Readable+</a>
-      <a class="btn btn--outline" href="#get">Read free, forever</a>
-    </div>
-    <p class="plus__note">Pricing lands with the App Store release.</p>
-  </section>
-
   <section class="closing">
     <h2>Make time for <br />one more chapter.</h2>
     <p class="closing__sub">Readable lands on the App Store soon. Add your first book the day it does.</p>
-    <div class="closing__ctas">
-      <a class="btn btn--dark" href="#get">Coming soon on iPhone</a>
-    </div>
+    <form class="waitlist" id="waitlist" action="https://formsubmit.co/ajax/connect@mariangasinu.com" method="POST">
+      <label class="visually-hidden" for="waitlist-email">Your email address</label>
+      <input class="waitlist__input" id="waitlist-email" type="email" name="email" required
+             autocomplete="email" placeholder="you@email.com" />
+      <input type="hidden" name="_subject" value="Readable waitlist signup" />
+      <input type="hidden" name="_captcha" value="false" />
+      <input class="visually-hidden" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <button class="btn btn--dark" type="submit">Join the waitlist</button>
+    </form>
+    <p class="waitlist__note" id="waitlist-note">One email the day it lands. Nothing else, ever.</p>
     <p class="themes">Reads in
       <i class="sw" style="--sw:#000000"></i><i class="sw" style="--sw:#1F1F1F"></i>
       <i class="sw" style="--sw:#F7F0DC"></i><i class="sw" style="--sw:#F4F4F1"></i>
@@ -197,5 +188,37 @@
   </div>
   <div class="footer__bottom"><p>© 2026 Readable</p></div>
 </footer>
+
+<script>
+  // Sends the address to connect@mariangasinu.com through FormSubmit, without leaving the page.
+  (function () {
+    var form = document.getElementById('waitlist');
+    var note = document.getElementById('waitlist-note');
+    if (!form) return;
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var button = form.querySelector('button');
+      button.disabled = true;
+      button.textContent = 'Adding you…';
+      fetch(form.action, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          email: form.email.value,
+          _subject: 'Readable waitlist signup',
+          _captcha: 'false'
+        })
+      }).then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        form.innerHTML = '<p class="waitlist__done">You\u2019re on the list. See you on launch day.</p>';
+        note.textContent = '';
+      }).catch(function () {
+        button.disabled = false;
+        button.textContent = 'Join the waitlist';
+        note.textContent = 'That did not send. Email connect@mariangasinu.com and I will add you by hand.';
+      });
+    });
+  })();
+</script>
 </body>
 </html>
