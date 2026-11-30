@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="style.css?v=3" />
 </head>
 
 <body>
@@ -68,8 +68,6 @@
              alt="Readable on iPhone, showing a single passage on a black background" />
       </div>
 
-      <i class="stage__glasses" aria-hidden="true"></i>
-
       <p class="chip chip--gold stage__chip"><span class="chip__long">Press and hold to highlight</span><span class="chip__short">Hold to highlight</span></p>
 
       <div class="card stage__week">
@@ -103,13 +101,6 @@
         <div class="track" aria-hidden="true"><i></i></div>
       </div>
     </div>
-  </section>
-
-  <section class="proof">
-    <p>Starts at chapter one, not the title page</p>
-    <p>Keeps your place, down to the passage</p>
-    <p>Works offline, on the train</p>
-    <p>Nothing to scroll past</p>
   </section>
 
   <section class="features">
@@ -153,13 +144,10 @@
   <section class="closing">
     <h2>Make time for <br />one more chapter.</h2>
     <p class="closing__sub">Readable lands on the App Store soon. Add your first book the day it does.</p>
-    <form class="waitlist" id="waitlist" action="https://formsubmit.co/ajax/connect@mariangasinu.com" method="POST">
+    <form class="waitlist" id="waitlist" action="mailto:connect@mariangasinu.com" method="post" enctype="text/plain">
       <label class="visually-hidden" for="waitlist-email">Your email address</label>
       <input class="waitlist__input" id="waitlist-email" type="email" name="email" required
              autocomplete="email" placeholder="you@email.com" />
-      <input type="hidden" name="_subject" value="Readable waitlist signup" />
-      <input type="hidden" name="_captcha" value="false" />
-      <input class="visually-hidden" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" />
       <button class="btn btn--dark" type="submit">Join the waitlist</button>
     </form>
     <p class="waitlist__note" id="waitlist-note">One email the day it lands. Nothing else, ever.</p>
@@ -190,33 +178,22 @@
 </footer>
 
 <script>
-  // Sends the address to connect@mariangasinu.com through FormSubmit, without leaving the page.
+  // No form service in the middle: the button opens the reader's own mail app with a
+  // message to connect@mariangasinu.com, and they send it.
   (function () {
     var form = document.getElementById('waitlist');
     var note = document.getElementById('waitlist-note');
     if (!form) return;
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      var button = form.querySelector('button');
-      button.disabled = true;
-      button.textContent = 'Adding you…';
-      fetch(form.action, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({
-          email: form.email.value,
-          _subject: 'Readable waitlist signup',
-          _captcha: 'false'
-        })
-      }).then(function (r) {
-        if (!r.ok) throw new Error(r.status);
-        form.innerHTML = '<p class="waitlist__done">You\u2019re on the list. See you on launch day.</p>';
-        note.textContent = '';
-      }).catch(function () {
-        button.disabled = false;
-        button.textContent = 'Join the waitlist';
-        note.textContent = 'That did not send. Email connect@mariangasinu.com and I will add you by hand.';
-      });
+      var address = form.email.value.trim();
+      if (!address) return;
+      var mail = 'mailto:connect@mariangasinu.com'
+        + '?subject=' + encodeURIComponent('Readable waitlist')
+        + '&body=' + encodeURIComponent('Add me to the Readable waitlist: ' + address);
+      window.location.href = mail;
+      form.innerHTML = '<p class="waitlist__done">Your mail app is opening \u2014 send that message and you\u2019re on the list.</p>';
+      if (note) note.textContent = 'Nothing happened? Email connect@mariangasinu.com and I will add you by hand.';
     });
   })();
 </script>
