@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Readable · One thought at a time</title>
+
+  <!-- Home screen and browser icons -->
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="readable" />
+  <link rel="icon" type="image/png" sizes="192x192" href="readable-home-icon-white-192.png" />
+  <link rel="apple-touch-icon" href="readable-home-icon-white.png" />
+  <link rel="manifest" href="manifest.json?v=readable-icon-white" />
+
+  <!-- Open Graph / Social Media Preview -->
+  <meta property="og:title" content="Readable by Marian" />
+  <meta property="og:description" content="Read one thought at a time. Like, save, highlight, and make notes as you go." />
+  <meta property="og:image" content="https://readable.mariangasinu.com/readable-home-icon-white.png" />
+  <meta property="og:type" content="website" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Readable by Marian" />
+  <meta name="twitter:description" content="Read one thought at a time. Like, save, highlight, and make notes as you go." />
+  <meta name="twitter:image" content="https://readable.mariangasinu.com/readable-home-icon-white.png" />
+
+  <link rel="stylesheet" href="styles.css?v=voices-2" />
+</head>
+
+<body class="mode-feed" data-page="feed">
+  <svg class="icon-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="r-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></symbol>
+    <symbol id="r-bookmark" viewBox="0 0 24 24"><path d="M5 3.5h14v17l-7-4.6-7 4.6z"/></symbol>
+    <symbol id="r-note" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+    <symbol id="r-restart" viewBox="0 0 24 24"><path d="M20 7v5h-5M19 12a7 7 0 1 1-2-5"/></symbol>
+    <symbol id="r-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
+    <symbol id="r-pause" viewBox="0 0 24 24"><path d="M7 4.5v15M17 4.5v15"/></symbol>
+    <symbol id="r-highlight" viewBox="0 0 24 24"><path d="m4 17 9-9 4 4-9 9H4zM12 9l3-3 4 4-3 3M3 22h18"/></symbol>
+  </svg>
+
+  <div class="mode-bar">
+    <a class="brand" href="index.html" aria-label="Readable home"><span class="brand__logo" role="img" aria-label="Readable"></span><span>Readable</span></a>
+    <nav class="page-nav" aria-label="Reading pages">
+      <a href="index.html" aria-current="page">Read</a>
+      <a href="speed-reader.html" >Try Speed Reader</a>
+    </nav>
+  </div>
+
+  <div class="header">
+    <div class="book-info">
+      <button type="button" class="icon-btn" id="libraryButton" title="Your books" aria-label="Your books">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2.5-1.8-5.5-2.3-9-1.5v14c3.5-.8 6.5-.3 9 1.5m0-14c2.5-1.8 5.5-2.3 9-1.5v14c-3.5-.8-6.5-.3-9 1.5m0-14v14"></path></svg>
+      </button>
+      <button type="button" class="upload-label" id="uploadButton" title="Upload a pdf or txt file" aria-label="Upload a pdf or txt file">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 15V3M7 8l5-5 5 5M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"></path>
+        </svg>
+      </button>
+      <input type="file" id="fileUpload" accept="application/pdf,text/plain,.pdf,.txt" hidden />
+      <select id="bookSelect" aria-hidden="true" tabindex="-1"><option value="" selected>Choose a book</option></select>
+    </div>
+
+    <div class="controls">
+      <button id="themeToggle" class="icon-btn" title="Toggle theme">
+        <span id="themeIcon" style="font-size: 20px;">☀︎</span>
+      </button>
+
+      <div class="wpm-control">
+        <button id="decreaseWpm">−</button>
+        <input type="number" id="wpmInput" value="350" min="50" max="1000" step="50" />
+        <button id="increaseWpm">+</button>
+        <span style="color: var(--text-secondary); font-size: 13px;">words/min</span>
+      </div>
+
+      <button id="playPause">Play</button>
+      <button id="restart" class="secondary">Restart</button>
+    </div>
+  </div>
+
+  <div class="book-container" id="bookContainer">
+    <div class="book-page" id="bookPage">
+      <div class="welcome">
+        <div class="welcome-hero">
+          <img class="hero-dark" src="https://mariangasinu.com/wp-content/uploads/2026/09/readable-dark-scaled.png" alt="Readable: gold glasses showing one word at a time" width="1600" height="992" decoding="async" />
+          <img class="hero-light" src="https://mariangasinu.com/wp-content/uploads/2026/09/readable-light-scaled.png" alt="" width="1600" height="992" loading="lazy" decoding="async" />
+        </div>
+        <h1>
+          <svg viewBox="0 0 24 24" style="width: 48px; height: 48px; display: inline-block; vertical-align: middle; margin-right: 12px; fill: var(--text-primary);">
+            <path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z"/>
+          </svg>
+          Speed Reader
+        </h1>
+
+        <div style="max-width: 600px; margin: 0 auto; text-align: left;">
+          <p style="font-size: 18px; line-height: 1.8; margin-bottom: 30px;">
+            Hi! I'm Marian, and I'm mostly a Product Designer (seriously considering calling myself a Design Engineer because why not).
+            Anyway. Today I was scrolling through Twitter and came across a tweet that had reached 14M impressions as I type this.
+            It was a speed reading thing and so of course this started because of Twitter.
+          </p>
+
+          <p style="font-size: 18px; line-height: 1.8; margin-bottom: 30px;">
+            People were in the comments testing themselves, some were asking if someone can build an app that does this and you may not
+            believe me when I say this, some other people in the comments were already replying to what they built, in literal minutes.
+            I was intrigued, ngl. I've been trying to read more, but between life and a short attention span (sometimes), I don't always
+            make time to finish books the way I want.
+            So I thought: if people can build something like this that fast, I can probably build one for myself.
+            I built this tool to help me (and now you!) read faster while staying focused. The current word lights up as you read,
+            keeping your eyes moving smoothly through the text at your own comfortable pace.
+          </p>
+
+          <p style="font-size: 18px; line-height: 1.8; margin-bottom: 40px;">
+            I plugged in one of my Apple Music playlists for the weirdos that listen to music while they read. It's just instrumentals though.
+            Fast Reader highlights each word as you go, so your eyes don't wander and you stay locked in, as you should.
+            Start at a comfortable speed, then ramp it up when you're ready.
+            It's less about "being fast" and more about actually finishing what you start. Enjoy &lt;3
+          </p>
+
+          <div style="text-align: center; margin: 50px 0 30px;">
+            <div style="font-size: 16px; color: var(--text-secondary); margin-bottom: 20px;">Ready to start?</div>
+            <div style="font-size: 14px; color: var(--text-tertiary);">Tap the book icon for your library, or the upload icon to add a pdf or txt file.</div>
+            <div style="font-size: 12px; color: var(--text-muted); margin-top: 10px;">pdf and txt files are processed and saved in this browser. Scanned pdfs may not work yet.</div>
+          </div>
+
+          <div style="border-top: 1px solid var(--border-color); padding-top: 30px; margin-top: 50px; text-align: center;">
+            <p style="font-size: 13px; color: var(--text-muted); line-height: 1.6;">
+              <strong>Note:</strong> Your uploaded books stay in this browser. Only upload files you have permission to read.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="feed-view" id="feedView" tabindex="0" aria-label="Scroll feed">
+    <div class="feed-bar"><i id="feedBarFill"></i></div>
+    <div class="feed-tools"><span id="feedBookName">Choose a book to begin</span><select id="voiceSelect" class="voice-select" aria-label="Reading voice"><option value="Charon">Charon</option><option value="Orus">Orus</option><option value="Iapetus">Iapetus</option><option value="Algieba">Algieba</option><option value="Puck">Puck</option><option value="Kore">Kore</option><option value="Aoede">Aoede</option><option value="Sulafat">Sulafat</option></select><button type="button" id="savedFilter" aria-haspopup="dialog"><svg class="action-icon" aria-hidden="true"><use href="#r-bookmark"></use></svg>Saved · 0</button></div>
+    <div id="feedList"></div>
+  </div>
+
+  <dialog class="saved-dialog" id="savedDialog" aria-labelledby="savedTitle">
+    <div class="saved-head"><h2 id="savedTitle">Saved<span id="savedCount"></span></h2><button type="button" class="saved-close" id="savedClose" aria-label="Close saved"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg></button></div>
+    <label class="saved-search"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg><input id="savedSearch" type="search" aria-label="Search saved items" placeholder="Search your saved items" autocomplete="off" /></label>
+    <div class="saved-tabs" id="savedTabs" role="tablist" aria-label="Saved items"></div>
+    <div class="saved-grid" id="savedGrid" role="tabpanel"></div>
+  </dialog>
+
+  <dialog class="saved-dialog note-dialog" id="noteDialog" aria-labelledby="noteTitle">
+    <div class="saved-head"><h2 id="noteTitle">Note on this passage</h2><button type="button" class="saved-close" id="noteClose" aria-label="Close note"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg></button></div>
+    <form class="note-form" id="noteForm"><p id="noteSource"></p><blockquote id="noteQuote"></blockquote><label for="noteText">Your note</label><textarea id="noteText" rows="6" placeholder="What do you want to remember?" required></textarea><button type="submit">Save note</button></form>
+  </dialog>
+
+  <div class="selection-bar" id="selectionBar" hidden><span>Selected text</span><button type="button" data-selection-action="highlight"><svg class="action-icon" aria-hidden="true"><use href="#r-highlight"></use></svg>Highlight</button><button type="button" data-selection-action="note"><svg class="action-icon" aria-hidden="true"><use href="#r-note"></use></svg>Note</button></div>
+
+  <dialog class="saved-dialog library-dialog" id="libraryDialog" aria-labelledby="libraryTitle">
+    <div class="saved-head"><h2 id="libraryTitle">Your books</h2><button type="button" class="saved-close" id="libraryClose" aria-label="Close books"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg></button></div>
+    <div class="library-list" id="libraryList"></div>
+  </dialog>
+
+  <div class="progress-bar" id="progressBar"></div>
+
+  <div class="stats" id="stats" style="display: none;">
+    <span id="wordCount"></span>
+    <span id="timeRemaining"></span>
+  </div>
+
+  <!-- MUSIC PLAYER -->
+  <div class="music-player collapsed" id="musicPlayer">
+    <button type="button" class="player-mini" id="playerMini" title="Open music player" aria-label="Open music player">
+      <span class="player-mini__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M9 18V5l12-2v13"></path>
+          <circle cx="6" cy="18" r="3"></circle>
+          <circle cx="18" cy="16" r="3"></circle>
+        </svg>
+      </span>
+    </button>
+
+    <!-- Expanded sheet -->
+    <div class="player-content" id="playerContent" role="dialog" aria-label="Music player">
+      <div class="player-top">
+        <div class="player-header" id="playerHeader">
+          <div class="sheet-handle" aria-hidden="true"></div>
+          <h3>
+            <svg viewBox="0 0 24 24" style="width: 18px; height: 18px; display: inline-block; vertical-align: middle; fill: var(--text-primary);">
+              <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+            </svg>
+            Music
+          </h3>
+          <button type="button" class="stop-music" id="stopMusicExpanded">Stop</button>
+          <button type="button" class="close-player" id="closePlayer" title="Close player" aria-label="Close player">×</button>
+        </div>
+        <div class="player-controls">
+          <a href="https://music.apple.com/us/playlist/speed-reader-playlist/pl.u-xlyNBBNTG7lEyx" target="_blank" rel="noopener" id="openAppleMusic">Open in Apple Music ↗</a>
+        </div>
+      </div>
+
+      <div class="album-art">
+        <iframe
+          id="appleMusicFrame"
+          data-src="https://embed.music.apple.com/us/playlist/speed-reader-playlist/pl.u-xlyNBBNTG7lEyx"
+          src="https://embed.music.apple.com/us/playlist/speed-reader-playlist/pl.u-xlyNBBNTG7lEyx"
+          allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write"
+          sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation"
+        ></iframe>
+      </div>
+
+      <div class="player-help">
+        Use Apple Music to play or pause. Stop ends playback here.
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    Built with
+    <svg viewBox="0 0 24 24" style="width: 14px; height: 14px; display: inline-block; vertical-align: middle; margin: 0 4px; fill: #e74c3c;">
+      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+    </svg>
+    by <a href="https://mariangasinu.com" target="_blank" rel="noopener">Marian</a>
+    · <a href="/support/">iPhone app support</a>
+    · <a href="/privacy/">iPhone app privacy</a>
+  </div>
+
+  <script>
+    const footer = document.querySelector('.footer');
+    const setFooterHeight = () => document.documentElement.style.setProperty('--footer-height', footer.getBoundingClientRect().height + 'px');
+    setFooterHeight();
+    window.addEventListener('resize', setFooterHeight);
+    if ('ResizeObserver' in window) new ResizeObserver(setFooterHeight).observe(footer);
+  </script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="reader.js?v=voices-3" defer></script>
+</body>
+</html>
