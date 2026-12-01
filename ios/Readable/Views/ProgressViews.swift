@@ -325,7 +325,7 @@ struct RecapSheet: View {
                 .padding(.horizontal, 16).padding(.top, 4).padding(.bottom, 16)
             }
             .scrollIndicators(.hidden)
-            if let image, recap.seconds >= 60 {
+            if let image {
                 ShareLink(item: Image(uiImage: image), preview: SharePreview("My \(String(recap.year)) in reading", image: Image(uiImage: image))) {
                     Text("Share").font(.headline).foregroundStyle(style.p.onInk)
                         .frame(maxWidth: .infinity, minHeight: 50)
