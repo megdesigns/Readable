@@ -50,6 +50,7 @@ struct RootView: View {
         .sheet(item: $model.shareItem) { ShareSheet(item: $0) }
         .sheet(isPresented: $model.showProgress) { ProgressSheet() }
         .sheet(item: $model.explain) { ExplainSheet(request: $0) }
+        .fullScreenCover(isPresented: $model.showOnboarding) { OnboardingView() }
         .sheet(isPresented: $model.showStyle) { StyleSheet() }
         .sheet(isPresented: $model.showContents) { if let book = model.currentBook { ContentsSheet(book: book) } }
         // Files shared to Readable ("Open in…" / share sheet from the Files app). Several can

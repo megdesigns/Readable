@@ -9,6 +9,13 @@ struct ExplainRequest: Identifiable {
     let quote: String
     let passage: String
     let book: String
+    var bookID = ""
+    var index = 0
+
+    /// A word or short phrase can be kept in Words; longer selections are only explained.
+    var isWord: Bool { quote.split(whereSeparator: \.isWhitespace).count <= 4 }
+    /// The selection without stray punctuation or spaces at the ends.
+    var term: String { quote.trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters)) }
 }
 
 enum Explainer {
@@ -23,11 +30,13 @@ enum Explainer {
 
 /// "Explain": a plain-English take on the selected words, written on the device.
 struct ExplainSheet: View {
+    @Environment(AppModel.self) private var model
     @Environment(Style.self) private var style
     let request: ExplainRequest
     @State private var answer = ""
     @State private var failed = false
     @State private var done = false
+    @State private var saved = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -56,6 +65,26 @@ struct ExplainSheet: View {
                             .animation(.easeOut(duration: 0.15), value: answer)
                     }
 
+                    if done && request.isWord {
+                        Button {
+                            model.toggleWord(request, meaning: answer)
+                            withAnimation(.snappy(duration: 0.2)) { saved = model.savedWord(request) != nil }
+                        } label: {
+                            HStack(spacing: 8) {
+                                Image(systemName: saved ? "checkmark" : "bookmark")
+                                    .font(.system(size: 15, weight: .semibold))
+                                Text(saved ? "Saved to Words" : "Save to Words")
+                            }
+                            .font(.headline).foregroundStyle(saved ? style.p.ink : style.p.onInk)
+                            .frame(maxWidth: .infinity, minHeight: 50)
+                            .background(saved ? style.p.surface3 : style.p.ink, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(saved ? style.p.line2 : .clear))
+                            .contentTransition(.opacity)
+                        }
+                        .buttonStyle(.press)
+                        .accessibilityHint(saved ? "Removes it from Words in Saved" : "Keeps the word and its meaning in Saved")
+                    }
+
                     if done || failed {
                         Label("Written by Apple Intelligence on this iPhone. It can make mistakes.", systemImage: "apple.intelligence")
                             .font(.footnote).foregroundStyle(style.p.muted)
@@ -69,7 +98,7 @@ struct ExplainSheet: View {
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
         .presentationBackground(style.p.surface2)
-        .task { await explain() }
+        .task { saved = model.savedWord(request) != nil; await explain() }
     }
 
     private func explain() async {

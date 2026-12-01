@@ -34,6 +34,14 @@ final class AppModel {
     /// A saved item being turned into a picture or text to send.
     var shareItem: Keepsake?
     var showPaste = false
+    /// The welcome screens, on first launch.
+    var showOnboarding = !UserDefaults.standard.bool(forKey: "seenOnboarding")
+
+    func finishOnboarding() {
+        UserDefaults.standard.set(true, forKey: "seenOnboarding")
+        showOnboarding = false
+    }
+
     /// "Your reading": goal, streaks and the year's recap.
     var showProgress = false
     /// Selected words being explained by Apple Intelligence.
@@ -452,6 +460,34 @@ final class AppModel {
         Haptics.success(); say(draft.editing == nil ? "Note saved" : "Note updated")
     }
 
+    // MARK: Words
+
+    /// A word already kept from this book, if any.
+    func savedWord(_ request: ExplainRequest) -> Keepsake? {
+        _ = revision
+        let raw = Keepsake.Kind.word.rawValue, id = request.bookID, term = request.term.lowercased()
+        let found = (try? context.fetch(FetchDescriptor<Keepsake>(predicate: #Predicate { $0.kindRaw == raw && $0.bookID == id }))) ?? []
+        return found.first { $0.quote.lowercased() == term }
+    }
+
+    /// Keeps an explained word and its meaning in Saved → Words, or takes it out again.
+    func toggleWord(_ request: ExplainRequest, meaning: String) {
+        if let existing = savedWord(request) {
+            context.delete(existing); commit()
+            Haptics.tap(); say("Removed from Words")
+            return
+        }
+        guard let book = book(request.bookID) else { return }
+        let p = passages(for: book.id)
+        guard p.indices.contains(request.index) else { return }
+        let k = Keepsake(kind: .word, book: book, index: request.index, passage: p[request.index])
+        k.quote = request.term
+        k.note = meaning.trimmingCharacters(in: .whitespacesAndNewlines)
+        context.insert(k)
+        commit()
+        Haptics.success(); say("Saved to Words")
+    }
+
     func remove(_ keepsake: Keepsake) {
         context.delete(keepsake)
         commit()
@@ -474,6 +510,7 @@ final class AppModel {
         showKeepHint = true
         go(.home)
         addStartersIfNeeded()
+        showOnboarding = true
     }
 
     func open(_ keepsake: Keepsake) {

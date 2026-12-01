@@ -17,6 +17,7 @@ extension Keepsake.Kind {
         case .note: .dotNote
         case .liked: .dotLiked
         case .saved: .dotBookmark
+        case .word: .dotWord
         }
     }
 }
@@ -179,6 +180,9 @@ struct KeepsakeCard: View {
                 if !item.quote.isEmpty { quote(item.quote, color: style.p.muted, lines: 2).font(.subheadline) }
             case .liked, .saved:
                 Text(item.passage).font(.body).foregroundStyle(style.p.ink).lineLimit(lines)
+            case .word:
+                Text(item.quote).font(.system(.title3, design: .serif).weight(.semibold)).foregroundStyle(style.p.ink)
+                Text(item.note).font(.subheadline).foregroundStyle(style.p.muted).lineLimit(lines - 2)
             }
             HStack(alignment: .center) {
                 Text(feed ? item.feedMeta : item.meta).font(.footnote).foregroundStyle(style.p.muted).lineLimit(2)
@@ -190,7 +194,9 @@ struct KeepsakeCard: View {
                             Label("Edit note", systemImage: "pencil")
                         }
                     }
-                    Button { model.shareItem = item } label: { Label("Share…", systemImage: "square.and.arrow.up") }
+                    if item.kind != .word {
+                        Button { model.shareItem = item } label: { Label("Share…", systemImage: "square.and.arrow.up") }
+                    }
                     Button { UIPasteboard.general.string = item.kind == .note ? "\(item.note)\n\n“\(item.quote)”" : item.excerpt; model.say("Copied") } label: {
                         Label("Copy", systemImage: "doc.on.doc")
                     }

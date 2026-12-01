@@ -46,7 +46,7 @@ enum Starters {
 }
 
 /// A simple typographic cover: colour, title, a small mark and the author.
-private struct StarterCover: View {
+struct StarterCover: View {
     let info: Starters.Info
 
     var body: some View {

@@ -53,6 +53,7 @@ extension Color {
     static let dotNote = Color(hex: 0x8F8F8F)
     static let dotLiked = Color(hex: 0xE5484D)
     static let dotBookmark = Color(hex: 0x6E9BF5)
+    static let dotWord = Color(hex: 0xA58BF5)
 }
 
 // MARK: - Reading style (persisted)

@@ -32,7 +32,7 @@ struct SavedView: View {
                     VStack(spacing: 6) {
                         Text(kept.isEmpty ? "Nothing saved yet" : "No matches").font(.headline).foregroundStyle(style.p.ink)
                         Text(kept.isEmpty
-                             ? "While reading, tap Like or Bookmark, or press and hold words to highlight them or add a note."
+                             ? "While reading, tap Like or Bookmark, or press and hold words to highlight them, add a note, or explain and save a word."
                              : "Try another search or filter.")
                             .font(.subheadline).foregroundStyle(style.p.muted)
                     }

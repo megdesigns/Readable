@@ -162,7 +162,7 @@ private struct Page: View {
                         onHighlight: { model.highlight(book, index, range: $0, color: $1) },
                         onUnhighlight: { model.unhighlight(book, index, range: $0) },
                         onNote: { model.startNote(book, index, quote: $0) },
-                        onExplain: { model.explain = ExplainRequest(quote: $0, passage: passage.text, book: book.title) })
+                        onExplain: { model.explain = ExplainRequest(quote: $0, passage: passage.text, book: book.title, bookID: book.id, index: index) })
             VStack(spacing: 4) {
                 RailButton(icon: liked ? .heartFill : .heart, label: "Like", on: liked, a11y: liked ? "Unlike" : "Like",
                            iconColor: .dotLiked, celebrate: .burst) { model.toggle(.liked, book, index) }
@@ -317,7 +317,7 @@ private struct KeepHintBanner: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Found something worth keeping?").font(.subheadline.weight(.semibold))
-                Text("Press and hold any words to highlight them, add a note or copy them.")
+                Text("Press and hold any words to highlight them, add a note, or ask what they mean.")
                     .font(.footnote).opacity(0.85).fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)

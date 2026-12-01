@@ -45,7 +45,8 @@ extension Book.Status {
     var label: String { rawValue.capitalized }
 }
 
-/// Anything you keep from a passage: a like, a bookmark, a highlight or a note.
+/// Anything you keep from a passage: a like, a bookmark, a highlight, a note, or a word
+/// you looked up (the word in `quote`, its meaning in `note`).
 @Model
 final class Keepsake {
     var id: String = UUID().uuidString
@@ -68,7 +69,7 @@ final class Keepsake {
     var color: HighlightColor { HighlightColor(rawValue: colorRaw) ?? .yellow }
 
     enum Kind: String, CaseIterable {
-        case highlight, note, liked, saved
+        case highlight, note, liked, saved, word
 
         var label: String {
             switch self {
@@ -76,6 +77,7 @@ final class Keepsake {
             case .note: "Notes"
             case .liked: "Liked"
             case .saved: "Bookmarks"
+            case .word: "Words"
             }
         }
 
@@ -85,6 +87,7 @@ final class Keepsake {
             case .note: "Note"
             case .liked: "Liked"
             case .saved: "Bookmark"
+            case .word: "Word"
             }
         }
 
@@ -94,6 +97,7 @@ final class Keepsake {
             case .note: "You noted"
             case .liked: "You liked"
             case .saved: "You bookmarked"
+            case .word: "You saved a word"
             }
         }
     }
@@ -118,6 +122,7 @@ final class Keepsake {
         case .highlight: quote
         case .note: note
         case .liked, .saved: passage
+        case .word: "\(quote) — \(note)"
         }
     }
 
