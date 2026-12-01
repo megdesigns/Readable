@@ -1,3 +1,4 @@
+import Photos
 import SwiftUI
 
 /// Backgrounds for a shared passage. Each carries its own ink, so the card reads the same
@@ -241,12 +242,15 @@ struct ShareSheet: View {
     private var actions: some View {
         VStack(spacing: 4) {
             if let image {
-                ShareLink(item: Image(uiImage: image), preview: SharePreview(item.source, image: Image(uiImage: image))) {
-                    Text("Share image").font(.headline).foregroundStyle(style.p.onInk)
-                        .frame(maxWidth: .infinity, minHeight: 50)
-                        .background(style.p.ink, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                HStack(spacing: 10) {
+                    SaveImageButton(image: image)
+                    ShareLink(item: Image(uiImage: image), preview: SharePreview(item.source, image: Image(uiImage: image))) {
+                        Text("Share image").font(.headline).foregroundStyle(style.p.onInk)
+                            .frame(maxWidth: .infinity, minHeight: 50)
+                            .background(style.p.ink, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    }
+                    .buttonStyle(.press)
                 }
-                .buttonStyle(.press)
             }
             ShareLink(item: item.shareText(withNote: withNote)) {
                 Text("Share as text").font(.headline).foregroundStyle(style.p.ink)
@@ -270,5 +274,53 @@ struct ShareSheet: View {
         let renderer = ImageRenderer(content: card)
         renderer.scale = 3   // 1080 px wide
         image = renderer.uiImage
+    }
+}
+
+/// Saves a card straight to Photos (asks once for permission to add, never to read).
+struct SaveImageButton: View {
+    @Environment(Style.self) private var style
+    let image: UIImage
+    @State private var state = Phase.ready
+    enum Phase { case ready, saving, saved, denied }
+
+    var body: some View {
+        Button { save() } label: {
+            HStack(spacing: 6) {
+                Image(systemName: state == .saved ? "checkmark" : "square.and.arrow.down")
+                    .font(.system(size: 15, weight: .semibold))
+                Text(state == .saved ? "Saved" : state == .denied ? "No access" : "Save")
+            }
+            .font(.headline).foregroundStyle(style.p.ink)
+            .padding(.horizontal, 18).frame(minHeight: 50)
+            .background(style.p.surface3, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(style.p.line2))
+            .contentTransition(.opacity)
+        }
+        .buttonStyle(.press)
+        .disabled(state == .saving)
+        .accessibilityLabel(state == .saved ? "Saved to Photos" : "Save to Photos")
+        .onChange(of: image) { _, _ in state = .ready }
+    }
+
+    private func save() {
+        state = .saving
+        let image = image
+        Task {
+            let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
+            guard status == .authorized || status == .limited else {
+                state = .denied; Haptics.tap()
+                return
+            }
+            do {
+                try await PHPhotoLibrary.shared().performChanges {
+                    PHAssetChangeRequest.creationRequestForAsset(from: image)
+                }
+                withAnimation(.snappy(duration: 0.2)) { state = .saved }
+                Haptics.success()
+            } catch {
+                state = .ready
+            }
+        }
     }
 }

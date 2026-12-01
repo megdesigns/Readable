@@ -273,6 +273,7 @@
 				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Readable Preview";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Readable by Marian";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Readable saves the passage and year-in-reading cards you make to your photos.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -303,6 +304,7 @@
 				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Readable;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Readable by Marian";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Readable saves the passage and year-in-reading cards you make to your photos.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = (

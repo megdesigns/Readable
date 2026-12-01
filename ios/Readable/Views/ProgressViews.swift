@@ -326,12 +326,15 @@ struct RecapSheet: View {
             }
             .scrollIndicators(.hidden)
             if let image {
-                ShareLink(item: Image(uiImage: image), preview: SharePreview("My \(String(recap.year)) in reading", image: Image(uiImage: image))) {
-                    Text("Share").font(.headline).foregroundStyle(style.p.onInk)
-                        .frame(maxWidth: .infinity, minHeight: 50)
-                        .background(style.p.ink, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                HStack(spacing: 10) {
+                    SaveImageButton(image: image)
+                    ShareLink(item: Image(uiImage: image), preview: SharePreview("My \(String(recap.year)) in reading", image: Image(uiImage: image))) {
+                        Text("Share").font(.headline).foregroundStyle(style.p.onInk)
+                            .frame(maxWidth: .infinity, minHeight: 50)
+                            .background(style.p.ink, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    }
+                    .buttonStyle(.press)
                 }
-                .buttonStyle(.press)
                 .padding(.horizontal, 16).padding(.bottom, 8)
             }
         }
