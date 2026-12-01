@@ -47,6 +47,7 @@ struct RootView: View {
         .animation(.snappy(duration: 0.25), value: model.searching)
         .sheet(item: $model.noteDraft) { NoteSheet(draft: $0) }
         .sheet(isPresented: $model.showPaste) { PasteSheet() }
+        .sheet(item: $model.shareItem) { ShareSheet(item: $0) }
         .sheet(isPresented: $model.showStyle) { StyleSheet() }
         .sheet(isPresented: $model.showContents) { if let book = model.currentBook { ContentsSheet(book: book) } }
         // Files shared to Readable ("Open in…" / share sheet from the Files app). Several can

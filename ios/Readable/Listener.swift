@@ -31,6 +31,43 @@ final class Listener {
         }
     }
 
+    /// How fast passages are read: 1 is normal.
+    static let rates: [Double] = [0.8, 1, 1.25, 1.5]
+    var rate: Double = {
+        let saved = UserDefaults.standard.double(forKey: "listenRate")
+        return Listener.rates.contains(saved) ? saved : 1
+    }() {
+        didSet {
+            UserDefaults.standard.set(rate, forKey: "listenRate")
+            player?.rate = Float(rate)
+            // The iPhone voice only takes a new speed on a new passage, so restart this one.
+            if oldValue != rate, synth.isSpeaking, status == .playing, let bookID { start(bookID, index) }
+        }
+    }
+
+    /// The iPhone voice to read with (an `AVSpeechSynthesisVoice` identifier), or nil for the default.
+    var deviceVoice: String? = UserDefaults.standard.string(forKey: "deviceVoice") {
+        didSet {
+            UserDefaults.standard.set(deviceVoice, forKey: "deviceVoice")
+            if oldValue != deviceVoice, synth.isSpeaking, status == .playing, let bookID { start(bookID, index) }
+        }
+    }
+
+    /// The better voices installed on this iPhone in the reader's language, best first.
+    /// More can be downloaded in Settings → Accessibility → Spoken Content → Voices.
+    static var deviceVoices: [AVSpeechSynthesisVoice] {
+        let lang = Locale.current.language.languageCode?.identifier ?? "en"
+        let all = AVSpeechSynthesisVoice.speechVoices().filter { $0.language.hasPrefix(lang) }
+        let good = all.filter { $0.quality != .default }
+        return (good.isEmpty ? all : good)
+            .sorted { ($0.quality.rawValue, $0.name) > ($1.quality.rawValue, $1.name) }
+    }
+
+    var deviceVoiceName: String {
+        guard let deviceVoice, let v = AVSpeechSynthesisVoice(identifier: deviceVoice) else { return "Default" }
+        return v.name
+    }
+
     var passages: ((String) -> [Passage])?
     var titleFor: ((String) -> String)?
     /// Reading moved on by itself, so the reader can follow.
@@ -134,6 +171,8 @@ final class Listener {
                 guard mine == turn else { return }
                 let p = try AVAudioPlayer(data: data)
                 p.delegate = relay
+                p.enableRate = true
+                p.rate = Float(rate)
                 player = p
                 p.play()
                 status = .playing
@@ -161,7 +200,14 @@ final class Listener {
     }
 
     private func speakOnDevice(_ text: String) {
-        synth.speak(AVSpeechUtterance(string: text))
+        let u = AVSpeechUtterance(string: text)
+        if let deviceVoice, let v = AVSpeechSynthesisVoice(identifier: deviceVoice) { u.voice = v }
+        // Map 0.8–1.5× onto the synthesizer's scale around its natural rate.
+        let natural = Double(AVSpeechUtteranceDefaultSpeechRate)
+        let scaled = rate >= 1 ? natural + (rate - 1) * (Double(AVSpeechUtteranceMaximumSpeechRate) - natural) * 0.5
+                               : natural * rate
+        u.rate = Float(min(max(scaled, Double(AVSpeechUtteranceMinimumSpeechRate)), Double(AVSpeechUtteranceMaximumSpeechRate)))
+        synth.speak(u)
         status = .playing
         nowPlaying()
     }
@@ -190,7 +236,7 @@ final class Listener {
         MPNowPlayingInfoCenter.default().nowPlayingInfo = [
             MPMediaItemPropertyTitle: titleFor?(bookID) ?? "Readable",
             MPMediaItemPropertyArtist: "Readable · \(voice)",
-            MPNowPlayingInfoPropertyPlaybackRate: status == .playing ? 1.0 : 0.0,
+            MPNowPlayingInfoPropertyPlaybackRate: status == .playing ? rate : 0.0,
         ]
     }
 }

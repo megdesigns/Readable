@@ -29,6 +29,8 @@ final class AppModel {
     var searching = false
     var query = ""
     var noteDraft: NoteDraft?
+    /// A saved item being turned into a picture or text to send.
+    var shareItem: Keepsake?
     var showPaste = false
     /// Opens the Files picker. Presented straight from UIKit: hosting it in SwiftUI let screen
     /// updates behind it break the picker's search field.
@@ -52,7 +54,6 @@ final class AppModel {
         var top = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first?.rootViewController
         while let next = top?.presentedViewController { top = next }
         guard let top else { showImporter = false; return }
-        print("[picker] presenting from \(type(of: top)), types \(Importer.types.map(\.identifier))")
         top.present(vc, animated: true)
     }
     var showStyle = false
@@ -363,8 +364,7 @@ final class AppModel {
         say("Removed")
     }
 
-    #if DEBUG
-    /// Testing only: wipes books, saved items and settings so the app opens like a first install.
+    /// "Erase all data": wipes books, saved items and settings so the app opens like a first install.
     func startOver(style: Style, account: Account) {
         listener.stop()
         try? context.delete(model: Keepsake.self)
@@ -379,7 +379,6 @@ final class AppModel {
         showKeepHint = true
         go(.home)
     }
-    #endif
 
     func open(_ keepsake: Keepsake) {
         guard let book = book(keepsake.bookID) else { say("That book is no longer on this phone"); return }
@@ -391,9 +390,9 @@ final class AppModel {
 final class PickerDelegate: NSObject, UIDocumentPickerDelegate {
     var done: (([URL]) -> Void)?
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
-        print("[picker] picked \(urls.count)"); done?(urls)
+        done?(urls)
     }
     func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
-        print("[picker] cancelled by picker"); done?([])
+        done?([])
     }
 }

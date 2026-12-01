@@ -190,6 +190,7 @@ struct KeepsakeCard: View {
                             Label("Edit note", systemImage: "pencil")
                         }
                     }
+                    Button { model.shareItem = item } label: { Label("Share…", systemImage: "square.and.arrow.up") }
                     Button { UIPasteboard.general.string = item.kind == .note ? "\(item.note)\n\n“\(item.quote)”" : item.excerpt; model.say("Copied") } label: {
                         Label("Copy", systemImage: "doc.on.doc")
                     }

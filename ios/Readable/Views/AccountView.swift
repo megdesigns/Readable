@@ -1,3 +1,5 @@
+import AVFoundation
+import StoreKit
 import SwiftData
 import SwiftUI
 
@@ -9,6 +11,9 @@ struct AccountView: View {
     @Query private var books: [Book]
     @Query private var kept: [Keepsake]
     @State private var confirmStartOver = false
+    @State private var showWhatsNew = false
+    @State private var sampler = AVSpeechSynthesizer()
+    @Environment(\.requestReview) private var requestReview
 
     var body: some View {
         VStack(spacing: 0) {
@@ -45,54 +50,93 @@ struct AccountView: View {
                     }
 
                     group("Reading") {
-                        Button { model.showStyle = true } label: {
-                            row("Reading style", value: "\(style.theme.label) · \(Int(style.size))")
-                        }
-                        divider
-                        #if DEBUG
-                        Menu {
-                            Picker("Voice", selection: Bindable(model.listener).voice) {
-                                Text("This iPhone (offline)").tag(Listener.systemVoice)
-                                ForEach(Listener.voices, id: \.self) { Text($0).tag($0) }
-                            }
-                        } label: {
-                            row("Listening voice", value: model.listener.voice == Listener.systemVoice ? "iPhone" : model.listener.voice)
-                        }
-                        #else
-                        HStack {
-                            Text("Listening voice").foregroundStyle(style.p.ink)
-                            Spacer()
-                            Text("This iPhone (offline)").foregroundStyle(style.p.muted)
-                        }
-                        .font(.body).padding(.horizontal, 16).frame(minHeight: 52)
-                        #endif
+                        Text("It is a truth universally acknowledged that a good book deserves a comfortable page.")
+                            .font(.system(size: min(style.size, 26), weight: style.bold ? .semibold : .regular, design: style.font.design))
+                            .lineSpacing(min(style.size, 26) * (style.spacing.multiple - 1))
+                            .foregroundStyle(style.p.ink)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(16)
+                            .background(style.p.bg, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(style.p.line))
+                            .padding(.horizontal, 12).padding(.top, 12).padding(.bottom, 4)
+                            .animation(.snappy(duration: 0.25), value: style.size)
+                            .accessibilityLabel("Preview of your reading style")
+                        StyleControls(ruleOnTop: false).padding(.horizontal, 16)
                     }
-                    #if DEBUG
-                    Text("Natural voices send each passage you play to Readable’s voice service. The iPhone voice works offline.")
-                        .font(.footnote).foregroundStyle(style.p.muted)
-                        .padding(.horizontal, 16).padding(.top, -20)
-                    #endif
 
-                    group("About") {
-                        Link(destination: URL(string: "https://readable.mariangasinu.com/privacy")!) {
-                            row("Privacy policy")
+                    VStack(alignment: .leading, spacing: 8) {
+                        group("Listening") {
+                            HStack {
+                                Text("Speed").font(.body).foregroundStyle(style.p.ink)
+                                Spacer()
+                                Segmented(options: Listener.rates.map { ($0, Self.rateLabel($0)) }, selection: model.listener.rate, compact: true) {
+                                    model.listener.rate = $0; Haptics.tap()
+                                }
+                            }
+                            .padding(.horizontal, 16).frame(minHeight: 56)
+                            divider
+                            Menu {
+                                Picker("Voice", selection: voiceChoice) {
+                                    Text("Default").tag("")
+                                    ForEach(Listener.deviceVoices, id: \.identifier) { v in
+                                        Text(v.quality == .premium ? "\(v.name) (Premium)" : v.quality == .enhanced ? "\(v.name) (Enhanced)" : v.name)
+                                            .tag(v.identifier)
+                                    }
+                                    #if DEBUG
+                                    ForEach(Listener.voices, id: \.self) { Text("\($0) · natural, online").tag("natural:" + $0) }
+                                    #endif
+                                }
+                            } label: {
+                                row("Voice", value: voiceLabel)
+                            }
+                            divider
+                            Button { sample() } label: {
+                                HStack(spacing: 10) {
+                                    Icon(.playSolid, .sm)
+                                    Text("Hear a sample").font(.body)
+                                    Spacer()
+                                }
+                                .foregroundStyle(style.p.ink)
+                                .padding(.horizontal, 16).frame(minHeight: 52).contentShape(Rectangle())
+                            }
                         }
+                        Text("Reading aloud works offline. For more natural voices, download one in the iPhone’s Settings → Accessibility → Spoken Content → Voices.")
+                            .font(.footnote).foregroundStyle(style.p.muted)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal, 16)
+                    }
+
+                    group("Readable") {
+                        Button { showWhatsNew = true } label: { row("What’s new", value: "1.0") }
+                        divider
+                        Button { requestReview() } label: { row("Rate Readable") }
+                        divider
+                        ShareLink(item: URL(string: "https://readable.mariangasinu.com")!,
+                                  message: Text("I’ve been reading with Readable.")) { row("Share Readable") }
                         divider
                         Link(destination: URL(string: "https://readable.mariangasinu.com/support")!) {
                             row("Help & feedback")
                         }
-                    }
-
-                    #if DEBUG
-                    group("Testing") {
-                        Button { confirmStartOver = true } label: {
-                            Text("Start over as a new user")
-                                .font(.body).foregroundStyle(Color(hex: 0xE5484D))
-                                .frame(maxWidth: .infinity, minHeight: 52)
-                                .contentShape(Rectangle())
+                        divider
+                        Link(destination: URL(string: "https://readable.mariangasinu.com/privacy")!) {
+                            row("Privacy policy")
                         }
                     }
-                    #endif
+
+                    VStack(alignment: .leading, spacing: 8) {
+                        group("Your data") {
+                            Button { confirmStartOver = true } label: {
+                                Text("Erase all data")
+                                    .font(.body).foregroundStyle(Color(hex: style.theme.isDark ? 0xFF6369 : 0xCE2C31))
+                                    .frame(maxWidth: .infinity, minHeight: 52)
+                                    .contentShape(Rectangle())
+                            }
+                        }
+                        Text("Nothing leaves this iPhone. Removing Readable also removes everything in it.")
+                            .font(.footnote).foregroundStyle(style.p.muted)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal, 16)
+                    }
 
                     Text("Readable \(version)")
                         .font(.footnote).foregroundStyle(style.p.muted)
@@ -103,15 +147,14 @@ struct AccountView: View {
             }
             .scrollIndicators(.hidden)
         }
-        .confirmationDialog("Start over as a new user?", isPresented: $confirmStartOver, titleVisibility: .visible) {
-            #if DEBUG
+        .confirmationDialog("Erase all data?", isPresented: $confirmStartOver, titleVisibility: .visible) {
             Button("Erase everything", role: .destructive) {
                 model.startOver(style: style, account: account)
             }
-            #endif
         } message: {
-            Text("Removes every book, highlight, note and setting on this iPhone. Only in test builds.")
+            Text("Removes every book, highlight, note and setting on this iPhone. This can’t be undone.")
         }
+        .sheet(isPresented: $showWhatsNew) { WhatsNewSheet() }
     }
 
     private func stat(_ count: Int, _ title: String) -> some View {
@@ -147,10 +190,80 @@ struct AccountView: View {
         .padding(.horizontal, 16).frame(minHeight: 52).contentShape(Rectangle())
     }
 
+    private static func rateLabel(_ r: Double) -> String {
+        (r == r.rounded() ? String(Int(r)) : String(format: "%g", r)) + "×"
+    }
+
+    /// One choice across the iPhone's voices (and, in test builds, the online ones).
+    private var voiceChoice: Binding<String> {
+        Binding {
+            let l = model.listener
+            if l.voice != Listener.systemVoice { return "natural:" + l.voice }
+            return l.deviceVoice ?? ""
+        } set: { tag in
+            let l = model.listener
+            if tag.hasPrefix("natural:") { l.voice = String(tag.dropFirst(8)); return }
+            l.deviceVoice = tag.isEmpty ? nil : tag
+            l.voice = Listener.systemVoice
+            sample()
+        }
+    }
+
+    private var voiceLabel: String {
+        let l = model.listener
+        return l.voice != Listener.systemVoice ? l.voice : l.deviceVoiceName
+    }
+
+    /// A line in the chosen iPhone voice and speed.
+    private func sample() {
+        sampler.stopSpeaking(at: .immediate)
+        let u = AVSpeechUtterance(string: "This is how Readable will sound when it reads to you.")
+        if let id = model.listener.deviceVoice, let v = AVSpeechSynthesisVoice(identifier: id) { u.voice = v }
+        let natural = AVSpeechUtteranceDefaultSpeechRate, r = Float(model.listener.rate)
+        u.rate = r >= 1 ? natural + (r - 1) * (AVSpeechUtteranceMaximumSpeechRate - natural) * 0.5 : natural * r
+        sampler.speak(u)
+    }
+
     private var divider: some View { Rectangle().fill(style.p.line).frame(height: 1) }
 
     private var version: String {
         let info = Bundle.main.infoDictionary
         return "\(info?["CFBundleShortVersionString"] as? String ?? "1.0") (\(info?["CFBundleVersion"] as? String ?? "1"))"
+    }
+}
+
+/// What's in this version.
+private struct WhatsNewSheet: View {
+    @Environment(Style.self) private var style
+
+    private let items: [(String, String)] = [
+        ("One passage at a time", "Add a PDF or text file, or paste text, and read it a passage at a time."),
+        ("Keep what matters", "Highlight, take notes, like passages and bookmark your place. Find it all in Saved."),
+        ("Share a passage", "Turn a highlight or note into a picture with a background you choose, or send it as text."),
+        ("Listen", "Have passages read aloud at your own speed, even with the screen locked."),
+        ("Make it yours", "Four backgrounds, two fonts, and adjustable size and spacing."),
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            SheetHeader(title: "What’s new in 1.0")
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    ForEach(items, id: \.0) { title, detail in
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(title).font(.headline).foregroundStyle(style.p.ink)
+                            Text(detail).font(.subheadline).foregroundStyle(style.p.muted)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+                .padding(.top, 8).padding(.bottom, 24)
+            }
+            .scrollIndicators(.hidden)
+        }
+        .padding(.horizontal, 16).padding(.top, 8)
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+        .presentationBackground(style.p.surface2)
     }
 }

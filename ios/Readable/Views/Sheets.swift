@@ -102,10 +102,29 @@ struct StyleSheet: View {
     private static let height: CGFloat = 430
 
     var body: some View {
-        @Bindable var style = style
         VStack(spacing: 0) {
             SheetHeader(title: "Reading style")
-            row("Size") {
+            StyleControls()
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 16).padding(.top, 8)
+        .presentationDetents([.height(Self.height)])
+        .presentationBackgroundInteraction(.enabled(upThrough: .height(Self.height)))
+        .presentationDragIndicator(.visible)
+        .presentationBackground(style.p.surface2)
+    }
+}
+
+/// The reading-style rows, shared by the Aa sheet and Settings.
+struct StyleControls: View {
+    @Environment(Style.self) private var style
+    /// Settings draws these inside a card, so the first row needs no rule above it.
+    var ruleOnTop = true
+
+    var body: some View {
+        @Bindable var style = style
+        VStack(spacing: 0) {
+            row("Size", rule: ruleOnTop) {
                 HStack(spacing: 0) {
                     stepButton("Smaller text", fontSize: 13, enabled: style.size > Style.sizes.lowerBound) { style.size -= 2 }
                     Text("\(Int(style.size))").font(.subheadline.weight(.semibold)).monospacedDigit().frame(minWidth: 40)
@@ -118,7 +137,7 @@ struct StyleSheet: View {
                 Text("Background").font(.body).foregroundStyle(style.p.muted)
                 HStack {
                     ForEach(ReadingTheme.allCases) { t in
-                        Button { style.theme = t; Haptics.tap() } label: {
+                        Button { withAnimation(.snappy(duration: 0.25)) { style.theme = t }; Haptics.tap() } label: {
                             VStack(spacing: 8) {
                                 Text("Aa").font(.system(size: 17, weight: .semibold, design: style.font.design))
                                     .foregroundStyle(t.palette.ink)
@@ -149,23 +168,17 @@ struct StyleSheet: View {
             row("Spacing") {
                 Segmented(options: LineSpacing.allCases.map { ($0, $0.label) }, selection: style.spacing, compact: true) { style.spacing = $0; Haptics.tap() }
             }
-            Spacer(minLength: 0)
         }
-        .padding(.horizontal, 16).padding(.top, 8)
-        .presentationDetents([.height(Self.height)])
-        .presentationBackgroundInteraction(.enabled(upThrough: .height(Self.height)))
-        .presentationDragIndicator(.visible)
-        .presentationBackground(style.p.surface2)
     }
 
-    private func row<Content: View>(_ label: String, @ViewBuilder _ content: () -> Content) -> some View {
+    private func row<Content: View>(_ label: String, rule: Bool = true, @ViewBuilder _ content: () -> Content) -> some View {
         HStack {
             Text(label).font(.body).foregroundStyle(style.p.muted)
             Spacer()
             content()
         }
         .frame(minHeight: 56)
-        .overlay(alignment: .top) { Rectangle().fill(style.p.line).frame(height: 1) }
+        .overlay(alignment: .top) { if rule { Rectangle().fill(style.p.line).frame(height: 1) } }
     }
 
     private func stepButton(_ label: String, fontSize: CGFloat, enabled: Bool, _ action: @escaping () -> Void) -> some View {
