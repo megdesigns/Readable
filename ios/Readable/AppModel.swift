@@ -2,6 +2,7 @@ import Observation
 import SwiftData
 import SwiftUI
 import UIKit
+import WidgetKit
 
 enum Route: Hashable { case home, library, saved, reader, account }
 
@@ -24,6 +25,7 @@ enum Haptics {
 final class AppModel {
     let context: ModelContext
     let listener = Listener()
+    let log = ReadingLog()
 
     var route: Route = .home
     var searching = false
@@ -32,6 +34,10 @@ final class AppModel {
     /// A saved item being turned into a picture or text to send.
     var shareItem: Keepsake?
     var showPaste = false
+    /// "Your reading": goal, streaks and the year's recap.
+    var showProgress = false
+    /// Selected words being explained by Apple Intelligence.
+    var explain: ExplainRequest?
     /// Opens the Files picker. Presented straight from UIKit: hosting it in SwiftUI let screen
     /// updates behind it break the picker's search field.
     var showImporter = false {
@@ -78,8 +84,80 @@ final class AppModel {
         currentBookID = UserDefaults.standard.string(forKey: "currentBookID")
         listener.passages = { [unowned self] id in passages(for: id) }
         listener.titleFor = { [unowned self] id in book(id)?.title ?? "Readable" }
-        listener.onAdvance = { [unowned self] id, index in book(id)?.position = index }
+        listener.onAdvance = { [unowned self] id, index in
+            book(id)?.position = index
+            noteActivity(book(id))
+        }
         listener.onFallback = { [unowned self] voice in say("\(voice) didn’t load, so your iPhone’s voice is reading this part") }
+        startClock()
+        refreshWidgets()
+    }
+
+    // MARK: Reading time
+
+    /// The last time you turned a page or the reader moved on by itself.
+    private var lastActivity = Date.distantPast
+    private static let tick = 15
+
+    /// Call when a page turns. Also marks a book finished when you reach the end.
+    func noteActivity(_ book: Book?) {
+        lastActivity = .now
+        if let book, book.status == .finished, book.finishedAt == nil { book.finishedAt = .now }
+    }
+
+    /// Counts reading time while a book is open (and pages are turning) or being read aloud.
+    private func startClock() {
+        Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(Self.tick))
+                self?.countTick()
+            }
+        }
+    }
+
+    private func countTick() {
+        let active = UIApplication.shared.applicationState == .active
+        let reading = active && route == .reader && Date.now.timeIntervalSince(lastActivity) < 300
+        let listening = listener.status == .playing || listener.status == .loading
+        guard reading || listening else { return }
+        let id = listening ? listener.bookID : currentBookID
+        let wasRead = log.didRead(on: .now)
+        let minutes = log.todayMinutes
+        let reachedGoal = log.add(Self.tick, book: id)
+        if reachedGoal { Haptics.success(); say("You reached today’s goal") }
+        if log.todayMinutes != minutes {
+            // The widgets redraw when the streak or goal changes; otherwise they pick up the
+            // new minutes on their own schedule.
+            refreshWidgets(reload: reachedGoal || log.didRead(on: .now) != wasRead)
+        }
+    }
+
+    /// Hands your highlights, notes and streak to the home-screen widgets.
+    func refreshWidgets(reload: Bool = true) {
+        let kinds = [Keepsake.Kind.highlight.rawValue, Keepsake.Kind.note.rawValue]
+        var fetch = FetchDescriptor<Keepsake>(predicate: #Predicate { kinds.contains($0.kindRaw) },
+                                              sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
+        fetch.fetchLimit = 120
+        let kept = (try? context.fetch(fetch)) ?? []
+        let items = kept.compactMap { k -> WidgetData.Item? in
+            let q = k.shareQuote.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard q.count >= 12 else { return nil }
+            return WidgetData.Item(id: k.id, quote: String(q.prefix(400)), source: k.source)
+        }
+        WidgetData(items: items, streak: log.streak, todayMinutes: log.todayMinutes, goal: log.goal,
+                   readToday: log.didRead(on: .now), day: ReadingLog.key(.now)).save()
+        if reload { WidgetCenter.shared.reloadAllTimelines() }
+    }
+
+    /// Links from the widgets: readable://keepsake/<id>
+    func handleLink(_ url: URL) {
+        guard url.scheme == "readable" else { return }
+        if url.host == "keepsake", let id = url.pathComponents.last,
+           let k = try? context.fetch(FetchDescriptor<Keepsake>(predicate: #Predicate { $0.id == id })).first {
+            open(k)
+        } else if url.host == "continue" {
+            continueReading()
+        }
     }
 
     // MARK: Navigation
@@ -138,6 +216,7 @@ final class AppModel {
         currentBookID = book.id
         if let index { book.position = index }
         book.openedAt = .now
+        noteActivity(book)
         go(.reader)
     }
 
@@ -158,7 +237,7 @@ final class AppModel {
     private var incomingTask: Task<Void, Never>?
 
     func receive(_ url: URL) {
-        guard url.isFileURL else { return }
+        guard url.isFileURL else { handleLink(url); return }
         incoming.append(url)
         incomingTask?.cancel()
         incomingTask = Task {
@@ -216,6 +295,20 @@ final class AppModel {
         Haptics.success(); say("Added to your library"); open(book)
     }
 
+    /// On a first install, puts the public-domain starter books on the shelf.
+    func addStartersIfNeeded() {
+        guard Starters.needed else { return }
+        Starters.markDone()
+        Task {
+            // Added last to first, so the first one shows first on Home.
+            for info in Starters.all.reversed() {
+                guard let read = await Task.detached(priority: .utility, operation: { Starters.read(info) }).value else { continue }
+                _ = add(ImportedBook(title: read.title, author: read.author, text: read.text,
+                                     cover: Starters.cover(info), passages: read.passages, start: read.start))
+            }
+        }
+    }
+
     private func add(_ read: ImportedBook) -> Book {
         let book = Book(title: read.title, author: read.author, text: read.text, cover: read.cover, passageCount: read.passages.count)
         book.position = read.start
@@ -265,6 +358,7 @@ final class AppModel {
     private func commit() {
         try? context.save()
         revision += 1
+        refreshWidgets()
     }
 
     private func keepsakes(_ kind: Keepsake.Kind, _ bookID: String, _ index: Int) -> [Keepsake] {
@@ -373,11 +467,13 @@ final class AppModel {
         passageCache.removeAll()
         currentBookID = nil
         account.signOut()
+        log.reset()
         style.theme = .night; style.size = 24; style.font = .sans; style.bold = true; style.spacing = .normal
         // Last, so the settings saved by the lines above are cleared too.
         UserDefaults.standard.removePersistentDomain(forName: Bundle.main.bundleIdentifier ?? "")
         showKeepHint = true
         go(.home)
+        addStartersIfNeeded()
     }
 
     func open(_ keepsake: Keepsake) {

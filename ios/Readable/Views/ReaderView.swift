@@ -86,6 +86,7 @@ struct ReaderView: View {
                 set: { new in
                     guard new != book.position else { return }
                     book.position = new
+                    model.noteActivity(book)
                     listener.follow(book.id, new)
                 })) { i in
                 Page(book: book, index: i, passage: passages[i])
@@ -160,7 +161,8 @@ private struct Page: View {
                         style: style,
                         onHighlight: { model.highlight(book, index, range: $0, color: $1) },
                         onUnhighlight: { model.unhighlight(book, index, range: $0) },
-                        onNote: { model.startNote(book, index, quote: $0) })
+                        onNote: { model.startNote(book, index, quote: $0) },
+                        onExplain: { model.explain = ExplainRequest(quote: $0, passage: passage.text, book: book.title) })
             VStack(spacing: 4) {
                 RailButton(icon: liked ? .heartFill : .heart, label: "Like", on: liked, a11y: liked ? "Unlike" : "Like",
                            iconColor: .dotLiked, celebrate: .burst) { model.toggle(.liked, book, index) }
@@ -190,6 +192,7 @@ private struct PassageText: UIViewRepresentable {
     let onHighlight: (NSRange, HighlightColor) -> Void
     let onUnhighlight: (NSRange) -> Void
     let onNote: (String) -> Void
+    let onExplain: (String) -> Void
 
     /// Selecting words would otherwise ask the page's scroll view to bring the selection
     /// into view, nudging the passage off centre.
@@ -276,7 +279,24 @@ private struct PassageText: UIViewRepresentable {
             let copy = UIAction(title: "Copy", image: UIImage(systemName: "doc.on.doc")) { [weak textView] _ in
                 UIPasteboard.general.string = quote; textView?.selectedTextRange = nil
             }
-            return UIMenu(children: [highlight, note, copy])
+            var items: [UIMenuElement] = [highlight, note]
+            if Explainer.isAvailable {
+                items.append(UIAction(title: "Explain", image: UIImage(systemName: "sparkles")) { [weak self, weak textView] _ in
+                    self?.parent.onExplain(quote); textView?.selectedTextRange = nil
+                })
+            }
+            // A word or two: the built-in dictionary.
+            let term = quote.trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters))
+            if term.split(separator: " ").count <= 2, UIReferenceLibraryViewController.dictionaryHasDefinition(forTerm: term) {
+                items.append(UIAction(title: "Look Up", image: UIImage(systemName: "character.book.closed")) { [weak textView] _ in
+                    textView?.selectedTextRange = nil
+                    var top = textView?.window?.rootViewController
+                    while let next = top?.presentedViewController { top = next }
+                    top?.present(UIReferenceLibraryViewController(term: term), animated: true)
+                })
+            }
+            items.append(copy)
+            return UIMenu(children: items)
         }
     }
 }

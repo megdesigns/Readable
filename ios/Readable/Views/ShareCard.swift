@@ -222,29 +222,7 @@ struct ShareSheet: View {
 
     private var controls: some View {
         VStack(spacing: 0) {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 14) {
-                    ForEach(ShareBackdrop.allCases) { b in
-                        Button { withAnimation(.snappy(duration: 0.2)) { backdrop = b }; Haptics.tap() } label: {
-                            VStack(spacing: 6) {
-                                Text("Aa").font(.system(size: 15, weight: .semibold, design: font.design))
-                                    .foregroundStyle(b.ink)
-                                    .frame(width: 48, height: 48)
-                                    .background { BackdropFill(backdrop: b).clipShape(Circle()) }
-                                    .overlay(Circle().strokeBorder(Color.gray.opacity(0.35)))
-                                    .padding(3)
-                                    .overlay(Circle().strokeBorder(backdrop == b ? style.p.ink : .clear, lineWidth: 2))
-                                Text(b.label).font(.footnote.weight(backdrop == b ? .semibold : .regular))
-                                    .foregroundStyle(backdrop == b ? style.p.ink : style.p.muted)
-                            }
-                        }
-                        .buttonStyle(.press)
-                        .accessibilityLabel(b.label + " background")
-                        .accessibilityAddTraits(backdrop == b ? .isSelected : [])
-                    }
-                }
-                .padding(.horizontal, 2).padding(.vertical, 2)
-            }
+            BackdropPicker(selection: $backdrop, font: font)
             .padding(.bottom, 12)
             row("Shape") {
                 Segmented(options: [(ShareShape.square, "Square"), (.story, "Story")], selection: shape, compact: true) { shape = $0; Haptics.tap() }

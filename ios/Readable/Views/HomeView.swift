@@ -26,6 +26,7 @@ struct HomeView: View {
     private var active: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 32) {
+                TodayCard()
                 VStack(alignment: .leading, spacing: 8) {
                     SectionHeader(title: "Recents", link: "Open library") { model.go(.library) }
                     // Three across, fixed — the whole shelf is visible without scrolling, and a

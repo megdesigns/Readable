@@ -11,6 +11,8 @@ final class Book {
     var author: String = ""
     var addedAt: Date = Date()
     var openedAt: Date?
+    /// When you reached the last passage, for your year in reading.
+    var finishedAt: Date?
     var position: Int = 0
     var passageCount: Int = 0
     @Attribute(.externalStorage) var textData: Data?

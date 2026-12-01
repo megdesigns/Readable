@@ -240,6 +240,10 @@ private struct WhatsNewSheet: View {
         ("One passage at a time", "Add a PDF or text file, or paste text, and read it a passage at a time."),
         ("Keep what matters", "Highlight, take notes, like passages and bookmark your place. Find it all in Saved."),
         ("Share a passage", "Turn a highlight or note into a picture with a background you choose, or send it as text."),
+        ("Three classics to start", "Meditations, The Great Gatsby and The Adventures of Sherlock Holmes are on your shelf."),
+        ("A passage a day", "Add the Daily passage widget and a line you kept comes back each day."),
+        ("Streaks and goals", "Set a daily reading goal and keep a gentle streak. See your year in reading and share it."),
+        ("Explain", "Select any words and ask for a plain-English explanation, written on your iPhone."),
         ("Listen", "Have passages read aloud at your own speed, even with the screen locked."),
         ("Make it yours", "Four backgrounds, two fonts, and adjustable size and spacing."),
     ]
