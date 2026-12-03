@@ -1,13 +1,23 @@
 import SwiftUI
 
-/// Four screens on first launch, from the "Onboarding" section in Figma: what Readable is,
-/// reading with highlights, the saved collection, and a daily goal. Shown again after
-/// "Erase all data".
+/// Four welcome screens from the Onboarding section in Figma. Home is the first page;
+/// these appear only when `showOnboarding` is turned on.
 struct OnboardingView: View {
     @Environment(AppModel.self) private var model
     @Environment(Style.self) private var style
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var page = 0
+
+    /// Dark frames use #171717, which is neither Night nor Charcoal. Light frames keep the theme.
+    private enum Dark {
+        static let page = Color(hex: 0x171717)
+        static let lead = Color(hex: 0x949494)
+        static let body = Color(hex: 0xE7E7E7)
+        static let skip = Color(hex: 0x777777)
+        static let dot = Color(hex: 0xC8C8C8)
+        static let chip = Color(hex: 0xECECEC)
+        static let ink = Color(hex: 0x171717)
+    }
 
     private struct Page {
         let image: String
@@ -34,6 +44,7 @@ struct OnboardingView: View {
 
     private static let dotBlue = Color(hex: 0x315CD6)
 
+    private var onDarkPage: Bool { style.theme.isDark }
     private var isLast: Bool { page == pages.count - 1 }
 
     var body: some View {
@@ -41,7 +52,8 @@ struct OnboardingView: View {
             HStack {
                 Spacer()
                 Button("Skip") { finish() }
-                    .font(.body.weight(.medium)).foregroundStyle(style.p.muted)
+                    .font(onDarkPage ? .system(size: 16, weight: .medium) : .body.weight(.medium))
+                    .foregroundStyle(onDarkPage ? Dark.skip : style.p.muted)
                     .frame(minWidth: 44, minHeight: 44)
                     .opacity(isLast ? 0 : 1)
                     .disabled(isLast)
@@ -60,7 +72,7 @@ struct OnboardingView: View {
 
             HStack(spacing: 9) {
                 ForEach(pages.indices, id: \.self) { i in
-                    Capsule().fill(i == page ? Self.dotBlue : style.p.line2)
+                    Capsule().fill(i == page ? Self.dotBlue : (onDarkPage ? Dark.dot : style.p.line2))
                         .frame(width: i == page ? 22 : 9, height: 7)
                 }
             }
@@ -73,15 +85,16 @@ struct OnboardingView: View {
                 if !isLast { page += 1; Haptics.tap() } else { finish() }
             } label: {
                 Text(isLast ? "Start reading" : "Continue")
-                    .font(.headline).foregroundStyle(style.p.onInk)
+                    .font(.headline)
+                    .foregroundStyle(onDarkPage ? Dark.ink : style.p.onInk)
                     .frame(maxWidth: .infinity, minHeight: 54)
-                    .background(style.p.ink, in: RoundedRectangle(cornerRadius: 17, style: .continuous))
+                    .background(onDarkPage ? Color.white : style.p.ink, in: RoundedRectangle(cornerRadius: 17, style: .continuous))
                     .contentTransition(.opacity)
             }
             .buttonStyle(.press)
             .padding(.horizontal, 25).padding(.bottom, 12)
         }
-        .background(style.p.bg.ignoresSafeArea())
+        .background((onDarkPage ? Dark.page : style.p.bg).ignoresSafeArea())
     }
 
     private func pageView(_ i: Int) -> some View {
@@ -95,9 +108,10 @@ struct OnboardingView: View {
                 .frame(maxHeight: 400)
                 .accessibilityLabel(p.alt)
             Spacer(minLength: 20).frame(maxHeight: 50)
-            headline(p, showsMark: i == 0)
+            headline(p, index: i)
             Text(p.body)
-                .font(.system(size: 16)).foregroundStyle(style.p.muted)
+                .font(.system(size: 16))
+                .foregroundStyle(onDarkPage ? Dark.body : style.p.muted)
                 .lineSpacing(3)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 10)
@@ -109,50 +123,80 @@ struct OnboardingView: View {
 
     /// Screen one puts the mark between “Rediscover” and “the”. Later screens stay a two-line headline.
     @ViewBuilder
-    private func headline(_ p: Page, showsMark: Bool) -> some View {
-        if showsMark {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .center, spacing: 0) {
-                    Text("Rediscover")
-                    headlineMark
-                        .padding(.leading, 14)
-                        .padding(.trailing, 10)
-                    Text("the")
-                }
-                .foregroundStyle(Color(hex: 0x949494))
-                Text(p.title).foregroundStyle(style.p.ink)
-            }
-            .font(.custom("Onest-ExtraBold", size: 37))
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(p.lead) \(p.title)")
-            .accessibilityAddTraits(.isHeader)
+    private func headline(_ p: Page, index: Int) -> some View {
+        if index == 0 {
+            pageOneHeadline(p)
+        } else if onDarkPage {
+            darkHeadline(p, index: index)
         } else {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(p.lead).foregroundStyle(style.p.muted)
-                Text(p.title).foregroundStyle(style.p.ink)
-            }
-            .font(.system(size: 34, weight: .heavy))
-            .tracking(-0.6)
-            .minimumScaleFactor(0.7)
-            .lineLimit(1)
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isHeader)
+            lightHeadline(p)
         }
     }
 
-    /// 40pt tile, 6pt corners, 30pt mark. On a light page the tile is black and the book is white,
-    /// matching the Figma frame. On a dark page the tile flips so the square still shows.
+    private func pageOneHeadline(_ p: Page) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .center, spacing: 0) {
+                Text("Rediscover")
+                headlineMark
+                    .padding(.leading, 14)
+                    .padding(.trailing, 10)
+                Text("the")
+            }
+            .foregroundStyle(Dark.lead)
+            Text(p.title).foregroundStyle(onDarkPage ? Color.white : style.p.ink)
+        }
+        .font(.custom("Onest-ExtraBold", size: 37))
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(p.lead) \(p.title)")
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    /// Dark screens 2–4 share Onest ExtraBold. Screen 3 keeps “of ” gray and “the good stuff” white.
+    private func darkHeadline(_ p: Page, index: Int) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(p.lead).foregroundStyle(Dark.lead)
+            if index == 2 {
+                HStack(spacing: 0) {
+                    Text("of ").foregroundStyle(Dark.lead)
+                    Text("the good stuff").foregroundStyle(.white)
+                }
+            } else {
+                Text(p.title).foregroundStyle(.white)
+            }
+        }
+        .font(.custom("Onest-ExtraBold", size: 37))
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(p.lead) \(p.title)")
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    private func lightHeadline(_ p: Page) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(p.lead).foregroundStyle(style.p.muted)
+            Text(p.title).foregroundStyle(style.p.ink)
+        }
+        .font(.system(size: 34, weight: .heavy))
+        .tracking(-0.6)
+        .minimumScaleFactor(0.7)
+        .lineLimit(1)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    /// 40pt tile, 6pt corners, 30pt mark. On a light page the tile is black and the book is white.
+    /// On a dark page the tile is white so it still reads on #171717.
     private var headlineMark: some View {
-        let dark = style.theme.isDark
         let mark = Image("Logo").resizable()
         return Group {
-            if dark { mark.colorInvert() } else { mark }
+            if onDarkPage { mark.colorInvert() } else { mark }
         }
         .frame(width: 30, height: 30)
         .frame(width: 40, height: 40)
-        .background(dark ? Color.white : Color.black, in: RoundedRectangle(cornerRadius: 6, style: .circular))
+        .background(onDarkPage ? Color.white : Color.black, in: RoundedRectangle(cornerRadius: 6, style: .circular))
         .accessibilityHidden(true)
     }
 
@@ -162,6 +206,7 @@ struct OnboardingView: View {
     }
 
     /// 5, 10, 20 or 30 minutes; sets the daily goal straight away.
+    /// On the dark page the chips stay light gray, and the chosen one is #171717.
     private var goalPicker: some View {
         HStack(spacing: 6) {
             ForEach(ReadingLog.goals, id: \.self) { g in
@@ -172,9 +217,9 @@ struct OnboardingView: View {
                 } label: {
                     Text("\(g) min")
                         .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(on ? style.p.onInk : style.p.ink)
+                        .foregroundStyle(chipInk(selected: on))
                         .frame(maxWidth: .infinity, minHeight: 35)
-                        .background(on ? style.p.ink : style.p.surface3, in: Capsule())
+                        .background(chipFill(selected: on), in: Capsule())
                 }
                 .buttonStyle(.press)
                 .accessibilityLabel("\(g) minutes a day")
@@ -182,5 +227,15 @@ struct OnboardingView: View {
             }
         }
         .frame(minHeight: 44)
+    }
+
+    private func chipFill(selected: Bool) -> Color {
+        if onDarkPage { return selected ? Dark.ink : Dark.chip }
+        return selected ? style.p.ink : style.p.surface3
+    }
+
+    private func chipInk(selected: Bool) -> Color {
+        if onDarkPage { return selected ? Color.white : Dark.ink }
+        return selected ? style.p.onInk : style.p.ink
     }
 }
