@@ -143,7 +143,7 @@ struct ProgressSheet: View {
                             Image(systemName: "sparkles").font(.title3).foregroundStyle(style.p.mark)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("Your \(String(year)) in reading").font(.headline).foregroundStyle(style.p.ink)
-                                Text("Books, hours and a line you kept, as a card to share.")
+                                Text("Books and hours, as a card to share.")
                                     .font(.footnote).foregroundStyle(style.p.muted)
                             }
                             Spacer()
@@ -198,7 +198,15 @@ struct Recap {
     let topBook: String?
     let highlights: Int
     let notes: Int
-    let line: (quote: String, source: String)?
+    /// Saved lines you can put on the card: this year's first, newest first.
+    let quotes: [Quote]
+
+    struct Quote: Identifiable, Equatable {
+        let id: String
+        let text: String
+        let source: String
+        let kind: Keepsake.Kind
+    }
 
     @MainActor init(year: Int, log: ReadingLog, books: [Book], kept: [Keepsake]) {
         let cal = Calendar.current
@@ -215,16 +223,17 @@ struct Recap {
         let thisYear = kept.filter { inYear($0.createdAt) }
         highlights = thisYear.filter { $0.kind == .highlight }.count
         notes = thisYear.filter { $0.kind == .note }.count
-        // A line you kept: from the book you read most if possible, short enough to fit.
-        let candidates = thisYear.filter { ($0.kind == .highlight || $0.kind == .note) && (12...220).contains($0.shareQuote.count) }
-        let pick = candidates.first { $0.bookTitle == topTitle } ?? candidates.first
-        line = pick.map { ($0.shareQuote, $0.bookTitle) }
+        quotes = kept
+            .filter { $0.kind != .word && !$0.shareQuote.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+            .sorted { (inYear($0.createdAt) ? 1 : 0, $0.createdAt) > (inYear($1.createdAt) ? 1 : 0, $1.createdAt) }
+            .map { Quote(id: $0.id, text: $0.shareQuote, source: $0.bookTitle, kind: $0.kind) }
     }
 }
 
 struct RecapCard: View {
     let recap: Recap
     let backdrop: ShareBackdrop
+    var quote: Recap.Quote? = nil
 
     static let width: CGFloat = 360
     static let height: CGFloat = 640
@@ -258,11 +267,11 @@ struct RecapCard: View {
                     .font(.system(size: 17, weight: .semibold)).foregroundStyle(backdrop.ink).padding(.bottom, 20)
             }
             Spacer(minLength: 12)
-            if let line = recap.line {
+            if let line = quote {
                 HStack(spacing: 12) {
                     Rectangle().fill(backdrop.accent).frame(width: 2)
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("“\(line.quote)”").font(.system(size: 16, weight: .medium, design: .serif))
+                        Text("“\(line.text)”").font(.system(size: 16, weight: .medium, design: .serif))
                             .foregroundStyle(backdrop.ink).lineLimit(6)
                         Text(line.source).font(.system(size: 12, weight: .medium)).foregroundStyle(backdrop.ink.opacity(0.7))
                     }
@@ -301,7 +310,18 @@ struct RecapSheet: View {
     @Environment(Style.self) private var style
     let recap: Recap
     @AppStorage("recapBackdrop") private var backdrop: ShareBackdrop = .twilight
+    @AppStorage("recapShowQuote") private var showQuote = false
+    @State private var quoteID: String?
+    @State private var showAllQuotes = false
     @State private var image: UIImage?
+
+    /// The line on the card, if you chose to add one.
+    private var quote: Recap.Quote? {
+        guard showQuote else { return nil }
+        return recap.quotes.first { $0.id == quoteID } ?? recap.quotes.first
+    }
+
+    private struct RenderKey: Equatable { let backdrop: ShareBackdrop; let quote: Recap.Quote? }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -309,7 +329,7 @@ struct RecapSheet: View {
             ScrollView {
                 VStack(spacing: 16) {
                     let scale: CGFloat = 0.62
-                    RecapCard(recap: recap, backdrop: backdrop)
+                    RecapCard(recap: recap, backdrop: backdrop, quote: quote)
                         .scaleEffect(scale)
                         .frame(width: RecapCard.width * scale, height: RecapCard.height * scale)
                         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
@@ -321,6 +341,7 @@ struct RecapSheet: View {
                         Text("Read for a while and this card fills in.")
                             .font(.footnote).foregroundStyle(style.p.muted)
                     }
+                    if !recap.quotes.isEmpty { quotePicker }
                 }
                 .padding(.horizontal, 16).padding(.top, 4).padding(.bottom, 16)
             }
@@ -342,11 +363,64 @@ struct RecapSheet: View {
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .presentationBackground(style.p.surface2)
-        .task(id: backdrop) {
-            let r = ImageRenderer(content: RecapCard(recap: recap, backdrop: backdrop))
+        .task(id: RenderKey(backdrop: backdrop, quote: quote)) {
+            let r = ImageRenderer(content: RecapCard(recap: recap, backdrop: backdrop, quote: quote))
             r.scale = 3
             image = r.uiImage
         }
+    }
+
+    /// Off by default. On: pick one of your saved lines for the bottom of the card.
+    private var quotePicker: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Add a quote").font(.body.weight(.semibold)).foregroundStyle(style.p.ink)
+                    Text("Pick a line from your saved").font(.footnote).foregroundStyle(style.p.muted)
+                }
+                Spacer()
+                Toggle("Add a quote", isOn: $showQuote.animation(.snappy(duration: 0.2)))
+                    .labelsHidden().tint(style.p.ink)
+                    .onChange(of: showQuote) { Haptics.tap() }
+            }
+            .padding(14)
+            if showQuote {
+                let selected = quote?.id
+                let shown = showAllQuotes ? recap.quotes : Array(recap.quotes.prefix(5))
+                ForEach(shown) { q in
+                    Divider().overlay(style.p.line)
+                    Button {
+                        withAnimation(.snappy(duration: 0.2)) { quoteID = q.id }
+                        Haptics.tap()
+                    } label: {
+                        HStack(alignment: .top, spacing: 12) {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("“\(q.text)”").font(.system(.subheadline, design: .serif))
+                                    .foregroundStyle(style.p.ink).lineLimit(3).multilineTextAlignment(.leading)
+                                Text("\(q.kind.one) · \(q.source)").font(.caption).foregroundStyle(style.p.muted).lineLimit(1)
+                            }
+                            Spacer(minLength: 0)
+                            Image(systemName: selected == q.id ? "checkmark.circle.fill" : "circle")
+                                .font(.title3).foregroundStyle(selected == q.id ? style.p.ink : style.p.line2)
+                        }
+                        .padding(14)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(selected == q.id ? .isSelected : [])
+                }
+                if recap.quotes.count > 5 {
+                    Divider().overlay(style.p.line)
+                    Button(showAllQuotes ? "Show fewer" : "Show all \(recap.quotes.count)") {
+                        withAnimation(.snappy(duration: 0.2)) { showAllQuotes.toggle() }
+                    }
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(style.p.ink)
+                    .frame(maxWidth: .infinity).padding(14)
+                }
+            }
+        }
+        .background(style.p.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(style.p.line))
     }
 }
 

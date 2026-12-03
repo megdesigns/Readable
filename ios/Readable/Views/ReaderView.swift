@@ -162,7 +162,13 @@ private struct Page: View {
                         onHighlight: { model.highlight(book, index, range: $0, color: $1) },
                         onUnhighlight: { model.unhighlight(book, index, range: $0) },
                         onNote: { model.startNote(book, index, quote: $0) },
-                        onExplain: { model.explain = ExplainRequest(quote: $0, passage: passage.text, book: book.title, bookID: book.id, index: index) })
+                        onExplain: { model.explain = ExplainRequest(quote: $0, passage: passage.text, book: book.title, bookID: book.id, index: index) },
+                        onShare: { quote in
+                            // Not saved: a one-off card for the selected words.
+                            let k = Keepsake(kind: .highlight, book: book, index: index, passage: passage)
+                            k.quote = quote.trimmingCharacters(in: .whitespacesAndNewlines)
+                            model.shareItem = k
+                        })
             VStack(spacing: 4) {
                 RailButton(icon: liked ? .heartFill : .heart, label: "Like", on: liked, a11y: liked ? "Unlike" : "Like",
                            iconColor: .dotLiked, celebrate: .burst) { model.toggle(.liked, book, index) }
@@ -184,7 +190,7 @@ private struct Page: View {
     }
 }
 
-/// Selectable passage text. iOS's own selection menu offers Highlight and Note.
+/// Selectable passage text. iOS's own selection menu offers Highlight, Note and Share.
 private struct PassageText: UIViewRepresentable {
     let text: String
     let highlights: [(NSRange, HighlightColor)]
@@ -193,6 +199,7 @@ private struct PassageText: UIViewRepresentable {
     let onUnhighlight: (NSRange) -> Void
     let onNote: (String) -> Void
     let onExplain: (String) -> Void
+    let onShare: (String) -> Void
 
     /// Selecting words would otherwise ask the page's scroll view to bring the selection
     /// into view, nudging the passage off centre.
@@ -295,6 +302,9 @@ private struct PassageText: UIViewRepresentable {
                     top?.present(UIReferenceLibraryViewController(term: term), animated: true)
                 })
             }
+            items.append(UIAction(title: "Share", image: UIImage(systemName: "square.and.arrow.up")) { [weak self, weak textView] _ in
+                self?.parent.onShare(quote); textView?.selectedTextRange = nil
+            })
             items.append(copy)
             return UIMenu(children: items)
         }
