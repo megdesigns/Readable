@@ -137,7 +137,7 @@ struct StyleControls: View {
                 Text("Background").font(.body).foregroundStyle(style.p.muted)
                 HStack {
                     ForEach(ReadingTheme.allCases) { t in
-                        Button { withAnimation(.snappy(duration: 0.25)) { style.theme = t }; Haptics.tap() } label: {
+                        Button { withAnimation(.snappy(duration: 0.25)) { style.choose(t) }; Haptics.tap() } label: {
                             VStack(spacing: 8) {
                                 Text("Aa").font(.system(size: 17, weight: .semibold, design: style.font.design))
                                     .foregroundStyle(t.palette.ink)

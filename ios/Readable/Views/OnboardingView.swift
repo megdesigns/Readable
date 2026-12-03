@@ -95,6 +95,40 @@ struct OnboardingView: View {
                 .frame(maxHeight: 400)
                 .accessibilityLabel(p.alt)
             Spacer(minLength: 20).frame(maxHeight: 50)
+            headline(p, showsMark: i == 0)
+            Text(p.body)
+                .font(.system(size: 16)).foregroundStyle(style.p.muted)
+                .lineSpacing(3)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 10)
+            if i == pages.count - 1 { goalPicker.padding(.top, 18) }
+            Spacer(minLength: 12)
+        }
+        .padding(.horizontal, 28)
+    }
+
+    /// Screen one puts the mark between “Rediscover” and “the”. Later screens stay a two-line headline.
+    @ViewBuilder
+    private func headline(_ p: Page, showsMark: Bool) -> some View {
+        if showsMark {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .center, spacing: 0) {
+                    Text("Rediscover")
+                    headlineMark
+                        .padding(.leading, 14)
+                        .padding(.trailing, 10)
+                    Text("the")
+                }
+                .foregroundStyle(Color(hex: 0x949494))
+                Text(p.title).foregroundStyle(style.p.ink)
+            }
+            .font(.custom("Onest-ExtraBold", size: 37))
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(p.lead) \(p.title)")
+            .accessibilityAddTraits(.isHeader)
+        } else {
             VStack(alignment: .leading, spacing: 0) {
                 Text(p.lead).foregroundStyle(style.p.muted)
                 Text(p.title).foregroundStyle(style.p.ink)
@@ -105,15 +139,21 @@ struct OnboardingView: View {
             .lineLimit(1)
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
-            Text(p.body)
-                .font(.system(size: 16)).foregroundStyle(style.p.muted)
-                .lineSpacing(3)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 10)
-            if i == pages.count - 1 { goalPicker.padding(.top, 18) }
-            Spacer(minLength: 12)
         }
-        .padding(.horizontal, 28)
+    }
+
+    /// 40pt tile, 6pt corners, 30pt mark. On a light page the tile is black and the book is white,
+    /// matching the Figma frame. On a dark page the tile flips so the square still shows.
+    private var headlineMark: some View {
+        let dark = style.theme.isDark
+        let mark = Image("Logo").resizable()
+        return Group {
+            if dark { mark.colorInvert() } else { mark }
+        }
+        .frame(width: 30, height: 30)
+        .frame(width: 40, height: 40)
+        .background(dark ? Color.white : Color.black, in: RoundedRectangle(cornerRadius: 6, style: .circular))
+        .accessibilityHidden(true)
     }
 
     private func finish() {

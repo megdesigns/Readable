@@ -56,7 +56,6 @@ struct RootView: View {
         // Files shared to Readable ("Open in…" / share sheet from the Files app). Several can
         // arrive one after another, so they're gathered for a moment and added together.
         .onOpenURL { url in model.receive(url) }
-        .task { model.addStartersIfNeeded() }
         .alert("Couldn’t add that", isPresented: Binding(get: { model.alert != nil }, set: { if !$0 { model.alert = nil } })) {
             Button("OK", role: .cancel) {}
         } message: { Text(model.alert ?? "") }

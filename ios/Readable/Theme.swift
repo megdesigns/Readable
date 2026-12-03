@@ -1,5 +1,6 @@
 import Observation
 import SwiftUI
+import UIKit
 
 // MARK: - Backgrounds
 
@@ -74,17 +75,33 @@ enum LineSpacing: String, CaseIterable, Identifiable {
 
 @Observable
 final class Style {
-    var theme: ReadingTheme { didSet { save("theme", theme.rawValue); save(theme.isDark ? "lastDark" : "lastLight", theme.rawValue) } }
+    /// True until the reader picks a background or taps the sun / moon button.
+    var followsSystem: Bool { didSet { save(Self.followsKey, followsSystem) } }
+    var theme: ReadingTheme {
+        didSet {
+            guard !followsSystem else { return }
+            save("theme", theme.rawValue)
+            save(theme.isDark ? "lastDark" : "lastLight", theme.rawValue)
+        }
+    }
     var size: Double { didSet { save("textSize", size) } }
     var font: ReadingFont { didSet { save("font", font.rawValue) } }
     var bold: Bool { didSet { save("bold", bold) } }
     var spacing: LineSpacing { didSet { save("spacing", spacing.rawValue) } }
 
     static let sizes: ClosedRange<Double> = 18...36
+    private static let followsKey = "themeFollowsSystem"
 
     init() {
         let d = UserDefaults.standard
-        theme = ReadingTheme(rawValue: d.string(forKey: "theme") ?? "") ?? .night
+        // A saved theme means they already chose one, before this setting existed.
+        // Keep the choice in a local: reading followsSystem here would touch self
+        // before the other stored properties are set, and didSet must not run.
+        let follow = (d.object(forKey: Self.followsKey) as? Bool) ?? (d.string(forKey: "theme") == nil)
+        theme = follow
+            ? Self.theme(for: UIScreen.main.traitCollection.userInterfaceStyle)
+            : (ReadingTheme(rawValue: d.string(forKey: "theme") ?? "") ?? .night)
+        followsSystem = follow
         size = d.object(forKey: "textSize") as? Double ?? 24
         font = ReadingFont(rawValue: d.string(forKey: "font") ?? "") ?? .sans
         bold = d.object(forKey: "bold") as? Bool ?? true
@@ -93,12 +110,33 @@ final class Style {
 
     var p: Palette { theme.palette }
 
+    /// Night when the phone is in Dark Mode, paper when it is in Light Mode.
+    static func theme(for style: UIUserInterfaceStyle) -> ReadingTheme {
+        style == .light ? .paper : .night
+    }
+
+    /// Keep the background matched to the phone, until the reader chooses one.
+    func applySystem(_ scheme: ColorScheme) {
+        guard followsSystem else { return }
+        let next: ReadingTheme = scheme == .dark ? .night : .paper
+        if theme != next { theme = next }
+    }
+
+    /// A background picked in Reading style, or with the sun / moon button.
+    func choose(_ next: ReadingTheme) {
+        followsSystem = false
+        theme = next
+        save("theme", next.rawValue)
+        save(next.isDark ? "lastDark" : "lastLight", next.rawValue)
+    }
+
     /// The sun / moon button: swap to the last-used background on the other side.
     func flipLightDark() {
         let d = UserDefaults.standard
-        theme = theme.isDark
+        let next = theme.isDark
             ? ReadingTheme(rawValue: d.string(forKey: "lastLight") ?? "") ?? .paper
             : ReadingTheme(rawValue: d.string(forKey: "lastDark") ?? "") ?? .night
+        choose(next)
     }
 
     private func save(_ key: String, _ value: Any) { UserDefaults.standard.set(value, forKey: key) }

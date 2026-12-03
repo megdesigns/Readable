@@ -45,12 +45,66 @@ struct ReadableApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                .background(SystemThemeBridge())
                 .environment(model)
                 .environment(style)
                 .environment(account)
-                .preferredColorScheme(style.theme.isDark ? .dark : .light)
+                .modifier(PreferredScheme(style: style))
                 .tint(style.p.ink)
         }
         .modelContainer(container)
+    }
+}
+
+/// A chosen background locks the screen to light or dark. Until then, nothing is forced.
+private struct PreferredScheme: ViewModifier {
+    var style: Style
+
+    func body(content: Content) -> some View {
+        if style.followsSystem {
+            content
+        } else {
+            content.preferredColorScheme(style.theme.isDark ? .dark : .light)
+        }
+    }
+}
+
+/// While the reader hasn't picked a background, match Light or Dark Mode on the phone.
+private struct SystemThemeBridge: UIViewControllerRepresentable {
+    @Environment(Style.self) private var style
+
+    func makeUIViewController(context: Context) -> SystemThemeObserver {
+        let observer = SystemThemeObserver()
+        observer.onChange = { style.applySystem($0) }
+        return observer
+    }
+
+    func updateUIViewController(_ observer: SystemThemeObserver, context: Context) {
+        observer.onChange = { style.applySystem($0) }
+    }
+}
+
+private final class SystemThemeObserver: UIViewController {
+    var onChange: ((ColorScheme) -> Void)?
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.isUserInteractionEnabled = false
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (self: Self, _) in
+            self.report()
+        }
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        report()
+    }
+
+    private func report() {
+        switch traitCollection.userInterfaceStyle {
+        case .dark: onChange?(.dark)
+        case .light: onChange?(.light)
+        default: break
+        }
     }
 }

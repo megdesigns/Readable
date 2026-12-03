@@ -34,8 +34,8 @@ final class AppModel {
     /// A saved item being turned into a picture or text to send.
     var shareItem: Keepsake?
     var showPaste = false
-    /// The welcome screens, on first launch.
-    var showOnboarding = !UserDefaults.standard.bool(forKey: "seenOnboarding")
+    /// Kept for the welcome screens. Home is the first page, so this stays off unless asked.
+    var showOnboarding = false
 
     func finishOnboarding() {
         UserDefaults.standard.set(true, forKey: "seenOnboarding")
@@ -303,13 +303,15 @@ final class AppModel {
         Haptics.success(); say("Added to your library"); open(book)
     }
 
-    /// On a first install, puts the public-domain starter books on the shelf.
-    func addStartersIfNeeded() {
-        guard Starters.needed else { return }
+    /// The "Free books" choice on an empty shelf. Nothing is added until this is chosen.
+    func addFreeBooks() {
+        let titles = Set(((try? context.fetch(FetchDescriptor<Book>())) ?? []).map(\.title))
+        let missing = Starters.all.filter { !titles.contains($0.title) }
+        guard !missing.isEmpty else { say("Those books are already in your library"); return }
         Starters.markDone()
         Task {
             // Added last to first, so the first one shows first on Home.
-            for info in Starters.all.reversed() {
+            for info in missing.reversed() {
                 guard let read = await Task.detached(priority: .utility, operation: { Starters.read(info) }).value else { continue }
                 _ = add(ImportedBook(title: read.title, author: read.author, text: read.text,
                                      cover: Starters.cover(info), passages: read.passages, start: read.start))
@@ -504,13 +506,14 @@ final class AppModel {
         currentBookID = nil
         account.signOut()
         log.reset()
-        style.theme = .night; style.size = 24; style.font = .sans; style.bold = true; style.spacing = .normal
+        style.size = 24; style.font = .sans; style.bold = true; style.spacing = .normal
+        style.followsSystem = true
+        style.theme = Style.theme(for: UIScreen.main.traitCollection.userInterfaceStyle)
         // Last, so the settings saved by the lines above are cleared too.
         UserDefaults.standard.removePersistentDomain(forName: Bundle.main.bundleIdentifier ?? "")
         showKeepHint = true
+        showOnboarding = false
         go(.home)
-        addStartersIfNeeded()
-        showOnboarding = true
     }
 
     func open(_ keepsake: Keepsake) {

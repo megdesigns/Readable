@@ -65,16 +65,23 @@ struct HomeView: View {
             ShelfArt()
             HStack(spacing: 0) {
                 Button { model.showImporter = true } label: {
-                    Text("Add a book").font(.subheadline.weight(.semibold)).foregroundStyle(style.p.onInk)
+                    Text("Add a book").font(.system(size: 15, weight: .semibold)).foregroundStyle(style.p.onInk)
                         .padding(.horizontal, 18).frame(minHeight: 44).background(style.p.ink, in: Capsule())
                 }
                 Button { model.showPaste = true } label: {
-                    Text("Paste text").font(.subheadline.weight(.semibold)).foregroundStyle(style.p.muted)
+                    Text("Paste text").font(.system(size: 15, weight: .semibold)).foregroundStyle(style.p.muted)
+                        .padding(.horizontal, 18).frame(minHeight: 44)
+                }
+                Button { model.addFreeBooks(); Haptics.tap() } label: {
+                    Text("Free books").font(.system(size: 15, weight: .semibold)).foregroundStyle(style.p.muted)
                         .padding(.horizontal, 18).frame(minHeight: 44)
                 }
             }
             .buttonStyle(.press)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
             .padding(4)
+            .frame(maxWidth: 360)
             .background(style.p.surface3, in: Capsule())
             .overlay(Capsule().strokeBorder(style.p.line2))
             Spacer()

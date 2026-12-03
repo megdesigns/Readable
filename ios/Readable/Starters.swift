@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Public-domain books that come with Readable, so a new library has something to open,
-/// highlight and listen to straight away. The texts are in `Starters/`, made from Project
-/// Gutenberg editions by `Tools/clean-gutenberg.py`. More can be added to `all`.
+/// Public-domain books offered from "Free books" on an empty shelf. Nothing is added until
+/// that is chosen. The texts are in `Starters/`, made from Project Gutenberg editions by
+/// `Tools/clean-gutenberg.py`. More can be added to `all`.
 enum Starters {
     struct Info {
         let file: String
