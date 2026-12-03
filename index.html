@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="style.css?v=3" />
+<link rel="stylesheet" href="style.css?v=4" />
 </head>
 
 <body>
@@ -37,26 +37,24 @@
 </svg>
 
 <header class="nav">
-  <a class="brand" href="#top">
+  <a class="brand" href="/">
     <svg class="brand__mark" aria-hidden="true"><use href="#mark"></use></svg>
     <span>Readable</span>
   </a>
-  <nav class="nav__links" aria-label="Sections">
-    <a href="#reading">Reading</a>
-    <a href="#saved">Saved</a>
-    <a href="#listen">Listen</a>
+  <nav class="nav__actions" aria-label="Main navigation">
+    <a class="nav__changelog" href="/changelog/">Changelog</a>
+    <a class="btn btn--dark btn--sm" href="#get">Get the app</a>
   </nav>
-  <a class="btn btn--dark btn--sm" href="#get">Get the app</a>
 </header>
 
 <main id="top">
   <section class="hero">
-    <p class="eyebrow"><i class="dot"></i>New — Readable for iPhone</p>
+    <p class="eyebrow"><i class="dot"></i>Readable for iPhone · In testing</p>
     <h1>Rediscover the joy <br />of reading.</h1>
     <p class="hero__sub">The book you keep meaning to finish, one passage at a time. Highlight it,
       note it, or have it read aloud — your library, your pace, on your iPhone.</p>
     <div class="hero__ctas" id="get">
-      <a class="btn btn--dark" href="#get">Coming soon on iPhone</a>
+      <a class="btn btn--dark" href="#waitlist">Request a TestFlight invite</a>
     </div>
 
     <div class="stage">
@@ -136,21 +134,21 @@
           </div>
         </div>
         <h3>Or have it read to you</h3>
-        <p>A natural voice reads the passage aloud and holds your place when you switch back.</p>
+        <p>Your iPhone reads the passage aloud and holds your place when you switch back.</p>
       </article>
     </div>
   </section>
 
   <section class="closing">
     <h2>Make time for <br />one more chapter.</h2>
-    <p class="closing__sub">Readable lands on the App Store soon. Add your first book the day it does.</p>
+    <p class="closing__sub">Readable is still in testing. Request an invite to try a TestFlight build and help shape what comes next.</p>
     <form class="waitlist" id="waitlist">
       <label class="visually-hidden" for="waitlist-email">Your email address</label>
       <input class="waitlist__input" id="waitlist-email" type="email" name="email" required
              autocomplete="email" placeholder="you@email.com" />
-      <button class="btn btn--dark" type="submit">Join the waitlist</button>
+      <button class="btn btn--dark" type="submit">Request test access</button>
     </form>
-    <p class="waitlist__note" id="waitlist-note">One email the day it lands. Nothing else, ever.</p>
+    <p class="waitlist__note" id="waitlist-note">Your mail app will open so you can send the request.</p>
     <p class="themes">Reads in
       <i class="sw" style="--sw:#000000"></i><i class="sw" style="--sw:#1F1F1F"></i>
       <i class="sw" style="--sw:#F7F0DC"></i><i class="sw" style="--sw:#F4F4F1"></i>
@@ -169,6 +167,7 @@
     </div>
     <nav class="footer__col" aria-label="Help">
       <p class="footer__head">Help</p>
+      <a href="/changelog/">Changelog</a>
       <a href="/privacy/">Privacy policy</a>
       <a href="/terms/">Terms of use</a>
       <a href="/support/">Help, Suggestions and feedback</a>
@@ -189,7 +188,7 @@
       a.href = 'mailto:' + address + (subject ? '?subject=' + encodeURIComponent(subject) : '');
     });
 
-    // The waitlist opens the reader's own mail app with a message ready to send.
+    // The test-access form opens the reader's mail app with a request ready to send.
     var form = document.getElementById('waitlist');
     var note = document.getElementById('waitlist-note');
     if (!form) return;
@@ -198,11 +197,11 @@
       var reader = form.email.value.trim();
       if (!reader) return;
       window.location.href = 'mailto:' + address
-        + '?subject=' + encodeURIComponent('Readable waitlist')
-        + '&body=' + encodeURIComponent('Add me to the Readable waitlist: ' + reader);
-      form.innerHTML = '<p class="waitlist__done">Your mail app is opening \u2014 send that message and you\u2019re on the list.</p>';
-      if (note) note.innerHTML = 'Nothing happened? Send me an <a data-mail data-subject="Readable waitlist" href="#">email</a> and I will add you by hand.';
-      if (note) note.querySelector('a').href = 'mailto:' + address + '?subject=' + encodeURIComponent('Readable waitlist');
+        + '?subject=' + encodeURIComponent('Readable TestFlight request')
+        + '&body=' + encodeURIComponent('Please let me know when I can test Readable. My email is ' + reader + '.');
+      form.innerHTML = '<p class="waitlist__done">Your mail app is opening \u2014 send the message to request an invite.</p>';
+      if (note) note.innerHTML = 'Nothing happened? Send an <a data-mail data-subject="Readable TestFlight request" href="#">email</a> to request access.';
+      if (note) note.querySelector('a').href = 'mailto:' + address + '?subject=' + encodeURIComponent('Readable TestFlight request');
     });
   })();
 </script>
