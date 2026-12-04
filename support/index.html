@@ -43,6 +43,7 @@
       font-weight: 600;
       cursor: pointer;
     }
+    .suggest__send:disabled { opacity: .55; cursor: default; }
     .suggest__note { margin: 0; font-size: 14px; color: color-mix(in srgb, CanvasText 60%, transparent); }
     .suggest__done { margin: 0; font-size: 16px; font-weight: 600; }
   </style>
@@ -60,7 +61,6 @@
                 placeholder="What would make Readable better?"></textarea>
       <div class="suggest__row">
         <button class="suggest__send" type="submit">Send suggestion</button>
-        <p class="suggest__note" id="suggest-note">Opens your mail app so you can send it.</p>
       </div>
     </form>
 
@@ -92,17 +92,41 @@
       });
 
       var form = document.getElementById('suggest');
-      var note = document.getElementById('suggest-note');
       if (!form) return;
       form.addEventListener('submit', function (e) {
         e.preventDefault();
-        var text = document.getElementById('suggest-text').value.trim();
-        if (!text) return;
-        window.location.href = 'mailto:' + address
-          + '?subject=' + encodeURIComponent('Readable suggestion')
-          + '&body=' + encodeURIComponent(text);
-        form.innerHTML = '<p class="suggest__done">Your mail app is opening — send that message and it reaches me.</p>';
-        if (note) note.textContent = '';
+        var field = document.getElementById('suggest-text');
+        var button = form.querySelector('button');
+        var text = field.value.trim();
+        if (!text || button.disabled) return;
+        button.disabled = true;
+        button.textContent = 'Sending…';
+        var error = document.getElementById('suggest-error');
+        if (error) error.remove();
+        fetch('https://formsubmit.co/ajax/' + address, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            message: text,
+            _subject: 'Readable suggestion',
+            _template: 'box',
+            _captcha: 'false'
+          })
+        }).then(function (response) {
+          if (!response.ok) throw new Error('send failed');
+          return response.json();
+        }).then(function (data) {
+          if (data && data.success === 'false') throw new Error('send failed');
+          form.innerHTML = '<p class="suggest__done">Sent.</p>';
+        }).catch(function () {
+          button.disabled = false;
+          button.textContent = 'Send suggestion';
+          var note = document.createElement('p');
+          note.id = 'suggest-error';
+          note.className = 'suggest__note';
+          note.textContent = 'Couldn’t send that. Try again in a moment.';
+          form.querySelector('.suggest__row').appendChild(note);
+        });
       });
     })();
   </script>
