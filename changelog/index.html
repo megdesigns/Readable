@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="/style.css?v=4" />
+<link rel="stylesheet" href="/style.css?v=6" />
 </head>
 
 <body>
@@ -47,32 +47,28 @@
     <p>What’s changing in Readable, one test build at a time. We’ll add new notes here as features improve and fixes go out to testers.</p>
   </div>
 
-  <div class="changes__timeline">
-    <h2 class="changes__month">December 2026</h2>
-    <article class="change" aria-labelledby="first-build-title">
-      <div class="change__meta">
-        <time datetime="2026-12-03">December 3</time>
-        <span class="change__version">Version 1.0 (1)</span>
-      </div>
-      <div class="change__body">
-        <div class="change__heading">
-          <div>
-            <span class="change__status">First test build</span>
-            <h3 id="first-build-title">Rediscover the joy of reading.</h3>
-          </div>
-          <svg class="change__mark" aria-hidden="true"><use href="#mark"></use></svg>
-        </div>
-        <p class="change__summary">The first iPhone build has been uploaded for testing. It’s an early version, and your feedback will help decide what we refine next.</p>
-        <ul class="change__list">
-          <li><strong>Read your own files.</strong> Add a text-based PDF or text file and move through it one passage at a time.</li>
-          <li><strong>Keep what matters.</strong> Highlight a line, write a note, bookmark a passage, and return to it later.</li>
-          <li><strong>Listen offline.</strong> Hear passages with your iPhone’s built-in voice while you read or have the screen locked.</li>
-          <li><strong>Make it comfortable.</strong> Adjust the type and background to suit the way you like to read.</li>
-        </ul>
-        <p class="change__footnote">This is a test build, not an App Store release. We’ll share access with testers after the build checks are complete.</p>
-      </div>
-    </article>
-  </div>
+  <article class="release" aria-labelledby="first-build-title">
+    <header class="release__head">
+      <h2 id="first-build-title">1.0 (1) — Rediscover the joy of reading.</h2>
+      <time datetime="2026-12-03">December 3, 2026</time>
+    </header>
+    <div class="release__row">
+      <span class="tag tag--new">New Features</span>
+      <ul>
+        <li>Read your own files. Add a text-based PDF or text file and move through it one passage at a time.</li>
+        <li>Keep what matters. Highlight a line, write a note, bookmark a passage, and return to it later.</li>
+        <li>Listen offline. Hear passages with your iPhone’s built-in voice while you read or have the screen locked.</li>
+        <li>Make it comfortable. Adjust the type and background to suit the way you like to read.</li>
+      </ul>
+    </div>
+    <div class="release__row">
+      <span class="tag tag--notes">Notes</span>
+      <ul>
+        <li>The first iPhone build has been uploaded for testing. It’s an early version, and your feedback will help decide what we refine next.</li>
+        <li>This is a test build, not an App Store release. We’ll share access with testers after the build checks are complete.</li>
+      </ul>
+    </div>
+  </article>
 </main>
 
 <footer class="footer">

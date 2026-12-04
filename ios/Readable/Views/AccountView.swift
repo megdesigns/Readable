@@ -237,57 +237,79 @@ private struct WhatsNewSheet: View {
     @Environment(Style.self) private var style
     @Environment(\.dismiss) private var dismiss
 
-    private struct Note: Identifiable {
-        let month: String
-        let date: String
-        let version: String
-        let status: String
+    private struct Release: Identifiable {
         let title: String
-        let summary: String
-        let items: [(String, String)]
-        let footnote: String
-        var id: String { version }
+        let date: String
+        let rows: [Row]
+        var id: String { title }
     }
 
-    private let notes: [Note] = [
-        Note(
-            month: "December 2026",
-            date: "December 3",
-            version: "Version 1.0 (1)",
-            status: "First test build",
-            title: "Rediscover the joy of reading.",
-            summary: "The first iPhone build has been uploaded for testing. It’s an early version, and your feedback will help decide what we refine next.",
-            items: [
-                ("Read your own files.", "Add a text-based PDF or text file and move through it one passage at a time."),
-                ("Keep what matters.", "Highlight a line, write a note, bookmark a passage, and return to it later."),
-                ("Listen offline.", "Hear passages with your iPhone’s built-in voice while you read or have the screen locked."),
-                ("Make it comfortable.", "Adjust the type and background to suit the way you like to read."),
-            ],
-            footnote: "This is a test build, not an App Store release. We’ll share access with testers after the build checks are complete."
+    private struct Row: Identifiable {
+        let kind: Kind
+        let items: [String]
+        var id: String { kind.label }
+    }
+
+    /// Colored labels from the changelog reference. Only rows with notes are shown.
+    private enum Kind {
+        case security, bug, feature, change, removed, language, notes
+
+        var label: String {
+            switch self {
+            case .security: "Security Fixes"
+            case .bug: "Bug Fixes"
+            case .feature: "New Features"
+            case .change: "Changes"
+            case .removed: "Removed Features"
+            case .language: "Language"
+            case .notes: "Notes"
+            }
+        }
+
+        var fill: Color {
+            switch self {
+            case .security: Color(hex: 0xE23B3B)
+            case .bug: Color(hex: 0x1C1C1C)
+            case .feature: Color(hex: 0x2F9E44)
+            case .change: Color(hex: 0xE8891A)
+            case .removed: Color(hex: 0x149A9A)
+            case .language: Color(hex: 0xF3F3F3)
+            case .notes: Color(hex: 0x1F86C7)
+            }
+        }
+
+        var ink: Color { self == .language ? Color(hex: 0x333333) : .white }
+    }
+
+    private let releases: [Release] = [
+        Release(
+            title: "1.0 (1) — Rediscover the joy of reading.",
+            date: "December 3, 2026",
+            rows: [
+                Row(kind: .feature, items: [
+                    "Read your own files. Add a text-based PDF or text file and move through it one passage at a time.",
+                    "Keep what matters. Highlight a line, write a note, bookmark a passage, and return to it later.",
+                    "Listen offline. Hear passages with your iPhone’s built-in voice while you read or have the screen locked.",
+                    "Make it comfortable. Adjust the type and background to suit the way you like to read.",
+                ]),
+                Row(kind: .notes, items: [
+                    "The first iPhone build has been uploaded for testing. It’s an early version, and your feedback will help decide what we refine next.",
+                    "This is a test build, not an App Store release. We’ll share access with testers after the build checks are complete.",
+                ]),
+            ]
         ),
     ]
 
     private var gold: Color { Color(hex: 0xE7BE52) }
-    private var months: [(String, [Note])] {
-        var order: [String] = []
-        var grouped: [String: [Note]] = [:]
-        for note in notes {
-            if grouped[note.month] == nil { order.append(note.month) }
-            grouped[note.month, default: []].append(note)
-        }
-        return order.map { ($0, grouped[$0] ?? []) }
-    }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 intro
-                VStack(alignment: .leading, spacing: 36) {
-                    ForEach(months, id: \.0) { month, notes in
-                        monthBlock(month, notes)
-                    }
+                VStack(alignment: .leading, spacing: 20) {
+                    ForEach(releases) { releaseCard($0) }
                 }
-                .padding(.top, 40)
+                .padding(.top, 32)
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 48)
@@ -337,99 +359,52 @@ private struct WhatsNewSheet: View {
         }
     }
 
-    private func monthBlock(_ month: String, _ notes: [Note]) -> some View {
-        VStack(alignment: .leading, spacing: 18) {
-            Text(month)
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(style.p.ink)
-                .padding(.leading, 28)
-                .overlay(alignment: .leading) {
-                    Circle().fill(style.p.ink).frame(width: 11, height: 11)
-                        .overlay(Circle().strokeBorder(style.p.bg, lineWidth: 3))
-                        .background(Circle().fill(style.p.bg).padding(-2))
-                }
-            VStack(spacing: 16) {
-                ForEach(notes) { noteCard($0) }
-            }
-            .padding(.leading, 28)
-        }
-        .overlay(alignment: .leading) {
-            Rectangle().fill(style.p.line2).frame(width: 1).padding(.leading, 5).padding(.top, 14)
-        }
-    }
-
-    private func noteCard(_ note: Note) -> some View {
+    private func releaseCard(_ release: Release) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 10) {
-                Text(note.date).font(.system(size: 14, weight: .semibold)).foregroundStyle(style.p.ink)
-                Text(note.version)
-                    .font(.system(size: 12, weight: .medium))
+            VStack(alignment: .leading, spacing: 4) {
+                Text(release.title)
+                    .font(.system(size: 16, weight: .bold))
+                    .foregroundStyle(style.p.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(release.date)
+                    .font(.system(size: 13))
                     .foregroundStyle(style.p.muted)
-                    .padding(.horizontal, 10).padding(.vertical, 5)
-                    .overlay(Capsule().strokeBorder(style.p.line2))
-                Spacer(minLength: 0)
             }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
+            .frame(maxWidth: .infinity, alignment: .leading)
 
-            HStack(alignment: .top, spacing: 12) {
-                VStack(alignment: .leading, spacing: 14) {
-                    Text(note.status)
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(style.theme.isDark ? gold : Color(hex: 0x70551B))
-                        .padding(.horizontal, 10).padding(.vertical, 5)
-                        .background(style.theme.isDark ? Color(hex: 0x3A3018) : Color(hex: 0xF6ECCF), in: Capsule())
-                    Text(note.title)
-                        .font(.custom("InstrumentSerif-Regular", size: 34))
-                        .foregroundStyle(style.p.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 8)
-                mark
-            }
-            .padding(.top, 18)
-
-            Text(note.summary)
-                .font(.system(size: 15))
-                .foregroundStyle(style.p.muted)
-                .lineSpacing(4)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 18)
-
-            VStack(alignment: .leading, spacing: 13) {
-                ForEach(note.items, id: \.0) { title, detail in
-                    HStack(alignment: .top, spacing: 10) {
-                        Circle().fill(gold).frame(width: 7, height: 7).padding(.top, 7)
-                        (Text(title).fontWeight(.semibold).foregroundStyle(style.p.ink)
-                         + Text(" " + detail).foregroundStyle(style.p.muted))
-                            .font(.system(size: 15))
-                            .lineSpacing(3)
-                            .fixedSize(horizontal: false, vertical: true)
+            ForEach(release.rows) { row in
+                Rectangle().fill(style.p.line).frame(height: 1)
+                HStack(alignment: .top, spacing: 14) {
+                    Text(row.kind.label)
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundStyle(row.kind.ink)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(row.kind.fill, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+                        .fixedSize()
+                    VStack(alignment: .leading, spacing: 6) {
+                        ForEach(row.items, id: \.self) { item in
+                            HStack(alignment: .top, spacing: 8) {
+                                Text("•")
+                                    .font(.system(size: 15, weight: .bold))
+                                    .foregroundStyle(style.p.ink)
+                                    .accessibilityHidden(true)
+                                Text(item)
+                                    .font(.system(size: 14))
+                                    .foregroundStyle(style.p.ink)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 14)
+                .accessibilityElement(children: .combine)
             }
-            .padding(.top, 22)
-            .overlay(alignment: .top) { Rectangle().fill(style.p.line).frame(height: 1) }
-
-            Rectangle().fill(style.p.line).frame(height: 1).padding(.top, 22)
-            Text(note.footnote)
-                .font(.system(size: 13))
-                .foregroundStyle(style.p.muted.opacity(0.85))
-                .lineSpacing(3)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 16)
         }
-        .padding(20)
-        .background(style.p.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(style.p.line))
-        .accessibilityElement(children: .combine)
-    }
-
-    private var mark: some View {
-        let dark = style.theme.isDark
-        let image = Image("Logo").resizable()
-        return Group {
-            if dark { image.colorInvert() } else { image }
-        }
-        .frame(width: 38, height: 38)
-        .accessibilityHidden(true)
+        .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(style.p.line))
     }
 }
